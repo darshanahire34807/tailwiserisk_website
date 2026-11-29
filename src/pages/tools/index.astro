@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCard from '../../components/ui/ToolCard.astro';
+import SectionLabel from '../../components/ui/SectionLabel.astro';
+import NewsletterForm from '../../components/ui/NewsletterForm.astro';
+import { TOOLS } from '../../data/tools';
+const live = TOOLS.filter((t) => t.status === 'live');
+const soon = TOOLS.filter((t) => t.status !== 'live');
+---
+
+<BaseLayout
+  title="Tools"
+  description="Free, browser-based calculators for FRTB, VaR backtesting and counterparty credit risk. Formulas shown, assumptions stated, nothing leaves your browser."
+>
+  <div class="wrap pt-12 md:pt-16">
+    <p class="label-caps">Tools</p>
+    <h1 class="mt-3 max-w-3xl font-serif text-4xl md:text-5xl">Calculators with the formulas showing</h1>
+    <p class="mt-4 max-w-2xl text-[1.06rem] text-ink-2">
+      Small, single-purpose tools for checking a number, building intuition or explaining a result to a committee. Each
+      one shows its formulas and states what it leaves out. Calculations run in your browser.
+    </p>
+  </div>
+
+  <section class="wrap mt-12" aria-labelledby="live-title">
+    <SectionLabel>Live</SectionLabel>
+    <h2 id="live-title" class="sr-only">Live tools</h2>
+    <div class="mt-6 grid gap-4 md:grid-cols-2">
+      {live.map((t) => <ToolCard tool={t} />)}
+    </div>
+  </section>
+
+  <section class="wrap mt-14" aria-labelledby="soon-title">
+    <SectionLabel>In development</SectionLabel>
+    <h2 id="soon-title" class="sr-only">Tools coming soon</h2>
+    <div class="mt-6 grid gap-4 md:grid-cols-3">
+      {soon.map((t) => <ToolCard tool={t} />)}
+    </div>
+  </section>
+
+  <div class="wrap mt-20"><div class="border-t border-rule pt-12">
+    <NewsletterForm
+      id="tools-newsletter"
+      headline="Get new tools as they ship."
+      body="New calculators go to newsletter subscribers first, with a worked example of each."
+      source="tools"
+    />
+  </div></div>
+</BaseLayout>

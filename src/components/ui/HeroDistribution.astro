@@ -1,0 +1,187 @@
+---
+/**
+ * Hero visual: simulated daily-loss histogram, fitted density, and the 97.5% tail
+ * (the FRTB expected shortfall region) shaded. All geometry built at compile time.
+ * Animation is CSS only and disabled under prefers-reduced-motion.
+ */
+import { densityPaths, gumbelES, gumbelPdf, gumbelQuantile } from '../../lib/curve';
+
+const W = 640;
+const H = 380;
+const base = 300;
+const top = 70;
+const left = 28;
+const right = 612;
+const zMin = -2.6;
+const zMax = 7;
+const q975 = gumbelQuantile(0.975);
+const es975 = gumbelES(0.975);
+const q99 = gumbelQuantile(0.99);
+
+const g = densityPaths({ width: W, height: H, baseline: base, top, left, right, zMin, zMax, tailFrom: q975, samples: 220 });
+
+// Deterministic "observed" histogram: density × small seeded noise.
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const bins = 38;
+const bw = (zMax - zMin) / bins;
+const peak = gumbelPdf(0);
+const bars = Array.from({ length: bins }, (_, i) => {
+  const zc = zMin + (i + 0.5) * bw;
+  const h = (gumbelPdf(zc) / peak) * (base - top) * (0.86 + 0.22 * rnd());
+  const x0 = g.xOf(zMin + i * bw) + 1;
+  const x1 = g.xOf(zMin + (i + 1) * bw) - 1;
+  return { x: +x0.toFixed(1), w: +(x1 - x0).toFixed(1), h: +h.toFixed(1), tail: zc > q975, i };
+});
+
+const xVar = g.xOf(q975);
+const xEs = g.xOf(es975);
+const xVar99 = g.xOf(q99);
+const ticks = [-2, 0, 2, 4, 6];
+---
+
+<figure class="hero-dist relative" aria-labelledby="hero-dist-cap">
+  <svg viewBox={`0 0 ${W} ${H}`} class="h-auto w-full" role="img" aria-labelledby="hero-dist-title hero-dist-desc">
+    <title id="hero-dist-title">Illustrative one-day loss distribution</title>
+    <desc id="hero-dist-desc">
+      A right-skewed loss distribution. The 97.5% value-at-risk threshold is marked; the tail beyond it is shaded, and the
+      expected shortfall, the average loss in that tail, sits further to the right. The 99% VaR lies close to the 97.5%
+      expected shortfall.
+    </desc>
+    <defs>
+      <pattern id="hd-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+        <path d="M16 0H0V16" fill="none" stroke="var(--grid)" stroke-width="1"></path>
+      </pattern>
+      <pattern id="hd-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <path d="M0 0V5" stroke="var(--accent)" stroke-width="1.4"></path>
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width={W} height={H} fill="url(#hd-grid)"></rect>
+
+    <!-- axis -->
+    <g class="text-muted" fill="currentColor">
+      <path d={`M${left - 8} ${base + 0.5} H${right + 8}`} stroke="var(--ink)" stroke-width="1"></path>
+      {
+        ticks.map((t) => (
+          <g>
+            <path d={`M${g.xOf(t)} ${base} v5`} stroke="var(--rule-strong)" />
+            <text x={g.xOf(t)} y={base + 22} text-anchor="middle" class="num" font-size="14">
+              {t > 0 ? `+${t}` : t}σ
+            </text>
+          </g>
+        ))
+      }
+      <text x={right} y={base + 44} text-anchor="end" font-size="13" class="hd-axis" letter-spacing="1.5">LOSS →</text>
+      <text x={left} y={base + 44} font-size="13" letter-spacing="1.5">← GAIN</text>
+    </g>
+
+    <!-- histogram -->
+    <g class="hd-bars">
+      {
+        bars.map((b) => (
+          <rect
+            x={b.x}
+            y={base - b.h}
+            width={b.w}
+            height={b.h}
+            fill={b.tail ? 'var(--accent)' : 'var(--ink)'}
+            fill-opacity={b.tail ? 0.35 : 0.08}
+            style={`--i:${b.i}`}
+          />
+        ))
+      }
+    </g>
+
+    <!-- tail area -->
+    <path d={g.tail} fill="url(#hd-hatch)" class="hd-tail"></path>
+    <path d={g.tail} fill="var(--accent)" fill-opacity="0.18" class="hd-tail"></path>
+
+    <!-- density -->
+    <path d={g.line} fill="none" stroke="var(--ink)" stroke-width="1.6" class="hd-line" pathLength="1"></path>
+
+    <!-- VaR 97.5 -->
+    <g class="hd-mark">
+      <path d={`M${xVar} ${base} V${top + 30}`} stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"></path>
+      <text x={xVar - 6} y={top + 24} text-anchor="end" font-size="15" class="num" fill="var(--ink)">VaR 97.5%</text>
+    </g>
+    <!-- VaR 99 -->
+    <g class="hd-mark" style="--d:0.15s">
+      <path d={`M${xVar99} ${base} V${top + 76}`} stroke="var(--muted)" stroke-width="1" stroke-dasharray="1 3"></path>
+      <text x={xVar99 + 6} y={top + 72} font-size="14" class="num" fill="var(--muted)">VaR 99%</text>
+    </g>
+    <!-- ES 97.5 -->
+    <g class="hd-mark" style="--d:0.3s">
+      <path d={`M${xEs} ${base} V${top + 112}`} stroke="var(--accent)" stroke-width="1.6"></path>
+      <circle cx={xEs} cy={top + 112} r="3.2" fill="var(--accent)"></circle>
+      <text x={xEs + 8} y={top + 117} font-size="15" class="num" fill="var(--accent)" font-weight="500">ES 97.5%</text>
+    </g>
+  </svg>
+  <figcaption id="hero-dist-cap" class="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[0.75rem] text-muted">
+    <span>Fig. 1: Illustrative loss distribution, 97.5% tail shaded.</span>
+    <span class="num">ES 97.5% ≈ VaR 99% only when tails are thin</span>
+  </figcaption>
+</figure>
+
+<style>
+  .hd-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: hd-draw 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.2s forwards;
+  }
+  .hd-bars rect {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    transform: scaleY(0);
+    animation: hd-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    animation-delay: calc(var(--i) * 22ms);
+  }
+  .hd-tail {
+    opacity: 0;
+    animation:
+      hd-fade 0.8s ease-out 1.5s forwards,
+      hd-breathe 7s ease-in-out 2.4s infinite;
+  }
+  .hd-mark {
+    opacity: 0;
+    animation: hd-fade 0.6s ease-out calc(1.7s + var(--d, 0s)) forwards;
+  }
+  @keyframes hd-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes hd-rise {
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes hd-fade {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes hd-breathe {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.6;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hd-line {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+    .hd-bars rect {
+      animation: none;
+      transform: none;
+    }
+    .hd-tail,
+    .hd-mark {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>

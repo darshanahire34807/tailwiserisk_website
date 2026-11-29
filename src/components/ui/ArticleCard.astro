@@ -1,0 +1,44 @@
+---
+import type { Insight } from '../../lib/insights';
+import { fmtDate, isoDate, readingTime } from '../../lib/insights';
+import { tagSlug } from '../../config';
+interface Props {
+  entry: Insight;
+  headingLevel?: 'h2' | 'h3';
+  size?: 'md' | 'lg';
+}
+const { entry, headingLevel = 'h3', size = 'md' } = Astro.props;
+const { title, description, date, tags, status } = entry.data;
+const soon = status === 'coming-soon';
+const H = headingLevel;
+const href = `/insights/${entry.id}/`;
+---
+
+<article class="group relative flex h-full flex-col border-t border-ink pt-4">
+  <div class="label-caps flex flex-wrap items-center gap-x-3 gap-y-1 !text-[0.68rem]">
+    {
+      soon ? (
+        <span class="text-accent">Coming soon</span>
+      ) : (
+        <>
+          <time datetime={isoDate(date)} class="num tracking-normal">{fmtDate(date)}</time>
+          <span aria-hidden="true">·</span>
+          <span class="num tracking-normal">{readingTime(entry.body)} min read</span>
+        </>
+      )
+    }
+  </div>
+  <H class={`mt-2.5 font-serif ${size === 'lg' ? 'text-2xl md:text-[1.75rem]' : 'text-[1.3rem]'} leading-snug`}>
+    <a href={href} class="no-underline after:absolute after:inset-0 group-hover:text-accent">{title}</a>
+  </H>
+  <p class="mt-2 text-[0.95rem] leading-relaxed text-ink-2">{description}</p>
+  <ul class="relative z-10 mt-auto flex flex-wrap gap-1.5 pt-4" aria-label="Tags">
+    {
+      tags.map((t) => (
+        <li>
+          <a class="tag" href={`/insights/tags/${tagSlug(t)}/`}>{t}</a>
+        </li>
+      ))
+    }
+  </ul>
+</article>

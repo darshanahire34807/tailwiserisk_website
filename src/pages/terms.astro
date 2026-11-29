@@ -1,0 +1,57 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { LINKS } from '../config';
+---
+
+<LegalLayout title="Terms of use" description="Terms for using tailwiserisk.com, its articles and tools." updated="29 Nov 2026">
+  <p>By using tailwiserisk.com you agree to these terms. If you do not agree, please do not use the site.</p>
+
+  <h2>Educational content</h2>
+  <p>
+    Everything on the site, including articles, tools, checklists and the book, is for education and general
+    information. It is not investment, legal, accounting or regulatory advice, and it does not create any professional
+    relationship. See the <a href="/disclaimer/">disclaimer</a>.
+  </p>
+
+  <h2>Intellectual property</h2>
+  <p>
+    The text, graphics, code and tools on this site are owned by Tailwise Risk unless stated otherwise. You may read,
+    print and share links to the content for personal or internal professional use, and quote short extracts with
+    attribution and a link. You may not republish substantial parts, resell the content or use it to train commercial
+    models without written permission.
+  </p>
+  <p>
+    Regulatory texts quoted or paraphrased remain the property of their publishers, such as the Basel Committee on
+    Banking Supervision.
+  </p>
+
+  <h2>Tools</h2>
+  <p>
+    The calculators are provided as they are, without warranty. They implement a simplified reading of public standards
+    and may contain errors. Check any result independently before relying on it.
+  </p>
+
+  <h2>Purchases</h2>
+  <p>
+    Digital products are sold through Gumroad, whose terms govern payment, delivery and refunds. Your statutory rights as
+    a consumer are not affected.
+  </p>
+
+  <h2>Liability</h2>
+  <p>
+    To the extent the law allows, Tailwise Risk is not liable for any loss arising from use of, or reliance on, the site
+    or its tools. Nothing in these terms limits liability that cannot legally be limited.
+  </p>
+
+  <h2>Links</h2>
+  <p>We link to other websites for convenience. We are not responsible for their content or practices.</p>
+
+  <h2>Governing law</h2>
+  <p>
+    These terms are governed by the laws of <!-- TODO: confirm jurisdiction -->England and Wales, without prejudice to
+    mandatory consumer protections where you live.
+  </p>
+
+  <h2>Contact</h2>
+  <p>Questions about these terms: <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a>.</p>
+</LegalLayout>

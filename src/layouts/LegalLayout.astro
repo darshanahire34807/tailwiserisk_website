@@ -1,0 +1,23 @@
+---
+import BaseLayout from './BaseLayout.astro';
+interface Props {
+  title: string;
+  description: string;
+  updated: string;
+}
+const { title, description, updated } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="wrap pt-12 md:pt-16">
+    <p class="label-caps">Legal</p>
+    <h1 class="mt-3 font-serif text-4xl md:text-5xl">{title}</h1>
+    <div class="mt-5 flex flex-wrap items-center gap-3 text-[0.85rem] text-muted">
+      <span class="badge text-risk-amber">Draft, to be reviewed</span>
+      <span>Last updated <span class="num">{updated}</span></span>
+    </div>
+    <div class="prose mt-10 [&_h2]:!text-[1.35rem]">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>

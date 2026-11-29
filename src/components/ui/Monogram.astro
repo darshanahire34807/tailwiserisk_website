@@ -1,0 +1,29 @@
+---
+/**
+ * Monogram: a loss distribution with its right tail shaded.
+ * Paths are computed at build time; no runtime JS.
+ */
+import { densityPaths, MONOGRAM } from '../../lib/curve';
+interface Props {
+  size?: number;
+  class?: string;
+  title?: string;
+}
+const { size = 32, class: cls = '', title } = Astro.props;
+const g = densityPaths(MONOGRAM);
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  class={cls}
+  role={title ? 'img' : undefined}
+  aria-hidden={title ? undefined : 'true'}
+  aria-label={title}
+>
+  <path d={g.tail} fill="var(--accent)"></path>
+  <path d={g.line} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"
+  ></path>
+  <path d="M2 25.5 H30" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>
+</svg>

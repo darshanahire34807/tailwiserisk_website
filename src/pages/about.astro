@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoPlaceholder from '../components/ui/PhotoPlaceholder.astro';
+import { LINKS, SITE } from '../config';
+
+const creds = ['MSc Statistics', 'CQF', 'FRM'];
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.author,
+  jobTitle: 'Market risk quant',
+  url: `${SITE.url}/about/`,
+  worksFor: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  ...(LINKS.linkedin ? { sameAs: [LINKS.linkedin] } : {}),
+};
+---
+
+<BaseLayout
+  title="About"
+  description="Tailwise Risk is written by Darshan Ahire, a market risk quant with eight years in VaR production, market data and regulatory reporting."
+  jsonLd={personLd}
+>
+  <div class="wrap pt-12 md:pt-16">
+    <p class="label-caps">About</p>
+    <div class="mt-6 grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-3">
+        <PhotoPlaceholder size={168} />
+        <p class="mt-4 font-serif text-xl">{SITE.author}</p>
+        <p class="text-[0.9rem] text-muted">Founder, Tailwise Risk</p>
+      </div>
+      <div class="lg:col-span-8">
+        <h1 class="font-serif text-4xl leading-[1.1] md:text-5xl">The same rules, a fraction of the team.</h1>
+        <div class="prose mt-8 !max-w-2xl">
+          <p>
+            I have spent more than eight years as a market risk quant. Most of that time went on the work that keeps a
+            risk number standing up: producing VaR and stressed VaR every day, deciding where market data comes from and
+            what to do when it is missing, and turning model output into regulatory reports that a supervisor will read
+            line by line.
+          </p>
+          <p>
+            I trained as a statistician, with an MSc in Statistics, and later took the CQF. Along the way I collected the
+            interview questions that really get asked for quant risk roles, and turned them into a book.
+          </p>
+          <p>
+            Tailwise Risk exists because of a mismatch I kept seeing. A regional, cooperative or challenger bank runs the
+            same Basel framework as a global systemically important bank: FRTB, SA-CCR, CVA capital and the backtesting
+            that goes with them. It does so with a fraction of the quant team. The rules are public, but the practical
+            knowledge of how they behave on a real book is mostly held inside large institutions.
+          </p>
+          <p>
+            This site is my attempt to write that knowledge down: worked examples with the numbers shown, small tools that
+            make a regulatory formula tangible, and checklists you can take into a model review. Over time it will grow
+            into tools and models for banks that need regulatory-grade analytics.
+          </p>
+          <p>
+            If you spot an error, or want to compare notes on a problem, <a href="/contact/">get in touch</a>.
+          </p>
+        </div>
+
+        <dl class="mt-10 flex flex-wrap border-y border-rule">
+          <dt class="sr-only">Credentials</dt>
+          {
+            creds.map((c, i) => (
+              <dd class={`num px-5 py-4 text-[0.95rem] ${i ? 'border-l border-rule' : 'pl-0'}`}>{c}</dd>
+            ))
+          }
+        </dl>
+        <div class="mt-8 flex flex-wrap gap-3">
+          {
+            LINKS.linkedin && (
+              <a href={LINKS.linkedin} class="btn btn-primary" rel="me noopener">
+                LinkedIn profile
+              </a>
+            )
+          }
+          <a href="/contact/" class="btn btn-ghost">Contact</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

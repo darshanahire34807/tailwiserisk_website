@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolShell from '../../components/ui/ToolShell.astro';
+import Formula from '../../components/ui/Formula.astro';
+import FrtbCalculator from '../../components/tools/FrtbCalculator.tsx';
+---
+
+<BaseLayout
+  title="FRTB SBM correlation scenario calculator"
+  description="Compute FRTB sensitivities-based method bucket capital under the low, medium and high correlation scenarios, and see which one binds."
+>
+  <ToolShell title="FRTB SBM correlation scenario calculator" domain="Market Risk & FRTB">
+    <Fragment slot="lead">
+      <p>
+        The FRTB standardised approach computes capital three times, with correlations scaled up, left alone and scaled
+        down, and keeps the largest total. For a directional book the high scenario binds. For a hedged book the low
+        scenario often does, because weaker correlation weakens the hedge. Enter up to six signed weighted sensitivities
+        for one bucket and see the three bucket-level results side by side. The background is in the article{' '}
+        <a href="/insights/hedging-changes-frtb-correlation-scenario/">Hedging your book can change which FRTB correlation scenario sets your capital</a>.
+      </p>
+    </Fragment>
+
+    <FrtbCalculator client:load uid="tool-frtb" />
+
+    <Fragment slot="inputs">
+      <dl>
+        <dt>Weighted sensitivities WS<sub>k</sub></dt>
+        <dd>2 to 6 signed values: the net sensitivity to risk factor k multiplied by its risk weight. Opposite signs are hedges.</dd>
+        <dt>Base correlation ρ</dt>
+        <dd>The prescribed (medium) intra-bucket correlation, 0 to 1 in steps of 0.01, applied to every pair.</dd>
+        <dt>Correlation matrix (advanced)</dt>
+        <dd>A full symmetric matrix of pairwise ρ<sub>kl</sub> in [−1, 1]. Each element is scaled by the scenario rules.</dd>
+      </dl>
+    </Fragment>
+    <Fragment slot="outputs">
+      <dl>
+        <dt>K<sub>b</sub> under each scenario</dt>
+        <dd>Bucket capital for low, medium and high, to one decimal place.</dd>
+        <dt>Binding scenario</dt>
+        <dd>The scenario with the largest K<sub>b</sub> for this bucket, highlighted.</dd>
+        <dt>Binding ÷ medium</dt>
+        <dd>How much the scenario mechanism adds over the prescribed correlation.</dd>
+      </dl>
+    </Fragment>
+
+    <Fragment slot="formulas">
+      <p>Intra-bucket aggregation (MAR21.4), with the radicand floored at zero:</p>
+      <Formula
+        tex={String.raw`K_b = \sqrt{\max\!\Big(0,\ \sum_k WS_k^2 + \sum_k \sum_{l \neq k} \rho_{kl}\, WS_k\, WS_l\Big)}`}
+        label="MAR21.4"
+      />
+      <p>Correlation scenarios applied to every ρ<sub>kl</sub> (and to inter-bucket γ<sub>bc</sub>):</p>
+      <Formula
+        tex={String.raw`\rho^{\text{high}}_{kl} = \min(1.25\,\rho_{kl},\ 1) \qquad \rho^{\text{medium}}_{kl} = \rho_{kl} \qquad \rho^{\text{low}}_{kl} = \max(2\rho_{kl} - 1,\ 0.75\,\rho_{kl})`}
+        label="MAR21.6"
+      />
+      <p>Reported SBM capital is the largest scenario total across all risk classes:</p>
+      <Formula
+        tex={String.raw`\text{SBM} = \max_{s \in \{\text{low},\,\text{med},\,\text{high}\}} \ \sum_{\text{risk classes}} \big(\text{Delta}_s + \text{Vega}_s + \text{Curvature}_s\big)`}
+        label="MAR21.7"
+      />
+    </Fragment>
+
+    <Fragment slot="how">
+      <ol>
+        <li>Each off-diagonal correlation is transformed by the scenario rule; the diagonal stays at 1.</li>
+        <li>
+          K<sub>b</sub> is computed for each scenario. If rounding or an unusual matrix makes the quantity under the root
+          negative, it is floored at zero, as the rule requires, and flagged.
+        </li>
+        <li>The binding scenario is the one with the largest K<sub>b</sub>. Ties resolve to medium.</li>
+        <li>
+          For a perfectly offsetting pair, K<sub>b</sub>² = 2W²(1 − ρ). With ρ ≥ 2/3 the low rule doubles (1 − ρ), so the
+          low-to-medium ratio tends to √2 ≈ 1.41 as a hedge becomes exact.
+        </li>
+        <li>
+          The presets reproduce the worked example: directional (100, 90) gives 190.0 / 185.2 / 180.3; hedged (100, −90)
+          gives 10.0 / 43.6 / 60.8 for high / medium / low at ρ = 0.9.
+        </li>
+      </ol>
+      <p>
+        In the full framework the maximum is taken on total capital across risk classes, so the scenario that binds for
+        one bucket need not be the one that sets reported capital.
+      </p>
+    </Fragment>
+
+    <Fragment slot="notes">
+      <p class="mt-2">
+        Single bucket only. Cross-bucket aggregation with γ<sub>bc</sub>, the alternative S<sub>b</sub> specification,
+        vega, curvature and the default risk charge are out of scope.
+      </p>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

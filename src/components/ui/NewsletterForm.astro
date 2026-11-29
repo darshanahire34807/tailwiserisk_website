@@ -1,0 +1,83 @@
+---
+/**
+ * Newsletter signup. Posts to the provider form URL in config.ts.
+ * If none is configured, falls back to a mailto: subscription request (no JS).
+ */
+import { LINKS, NEWSLETTER } from '../../config';
+interface Props {
+  id?: string;
+  headline?: string;
+  body?: string;
+  /** Tag the signup source (sent as hidden field `source`) */
+  source?: string;
+  /** Override the action URL (e.g. resource gate) */
+  actionUrl?: string;
+  submitLabel?: string;
+  tone?: 'plain' | 'inverse';
+  compact?: boolean;
+}
+const {
+  id = 'newsletter',
+  headline = 'One deep dive a month on market risk and CCR.',
+  body = 'No spam. Unsubscribe in one click.',
+  source = 'site',
+  actionUrl = NEWSLETTER.actionUrl,
+  submitLabel = 'Subscribe',
+  tone = 'plain',
+  compact = false,
+} = Astro.props;
+const inputId = `${id}-email`;
+const mailto = `mailto:${LINKS.email}?subject=${encodeURIComponent('Subscribe: Tailwise Risk newsletter')}&body=${encodeURIComponent(
+  `Please add me to the Tailwise Risk newsletter (source: ${source}).\n\nEmail: `,
+)}`;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class={`${tone === 'inverse' ? 'inverse' : ''} not-prose`}>
+  <div class={compact ? '' : 'grid gap-6 md:grid-cols-12 md:items-end'}>
+    <div class={compact ? 'mb-4' : 'md:col-span-6'}>
+      <h2 id={`${id}-title`} class={`font-serif ${compact ? 'text-xl' : 'text-2xl md:text-[1.9rem]'} leading-tight`}>{headline}</h2>
+      <p class="mt-2 text-[0.95rem] text-ink-2">{body}</p>
+      <slot />
+    </div>
+    <div class={compact ? '' : 'md:col-span-6'}>
+      {
+        actionUrl ? (
+          <form action={actionUrl} method="post" class="flex flex-col gap-2 sm:flex-row" target="_blank">
+            <div class="flex-1">
+              <label for={inputId} class="sr-only">
+                Email address
+              </label>
+              <input
+                id={inputId}
+                name={NEWSLETTER.emailField}
+                type="email"
+                required
+                autocomplete="email"
+                inputmode="email"
+                placeholder="you@bank.com"
+                class="field"
+              />
+            </div>
+            <input type="hidden" name="source" value={source} />
+            {Object.entries(NEWSLETTER.hiddenFields).map(([k, v]) => (
+              <input type="hidden" name={k} value={v} />
+            ))}
+            <button type="submit" class="btn btn-accent justify-center">
+              {submitLabel}
+            </button>
+          </form>
+        ) : (
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <a href={mailto} class="btn btn-accent justify-center">
+              {submitLabel} by email
+            </a>
+            <p class="text-[0.8rem] text-muted">Opens your mail app with a pre-filled request.</p>
+          </div>
+        )
+      }
+      <p class="mt-2 text-[0.78rem] text-muted">
+        We store your email only to send the newsletter. See the <a class="link" href="/privacy/">privacy notice</a>.
+      </p>
+    </div>
+  </div>
+</section>

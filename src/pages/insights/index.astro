@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import InsightsIndex from '../../components/ui/InsightsIndex.astro';
+import { getInsights } from '../../lib/insights';
+const entries = await getInsights();
+---
+
+<BaseLayout
+  title="Insights"
+  description="Worked examples and regulatory analysis on FRTB, VaR and ES, SA-CCR, CVA and model validation for regional and mid-sized banks."
+>
+  <InsightsIndex entries={entries} />
+</BaseLayout>

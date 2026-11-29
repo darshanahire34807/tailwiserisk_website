@@ -1,0 +1,24 @@
+---
+/** Build-time KaTeX. Zero client JS. */
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+interface Props {
+  tex: string;
+  display?: boolean;
+  /** Optional caption, e.g. "MAR21.4" */
+  label?: string;
+}
+const { tex, display = true, label } = Astro.props;
+const html = katex.renderToString(tex, { displayMode: display, throwOnError: true, output: 'html', strict: 'ignore' });
+---
+
+{
+  display ? (
+    <figure class="not-prose my-5 overflow-x-auto border-l-2 border-accent bg-paper-2 px-4 py-3">
+      <div class="text-ink" set:html={html} />
+      {label && <figcaption class="label-caps mt-1 !text-[0.66rem]">{label}</figcaption>}
+    </figure>
+  ) : (
+    <span set:html={html} />
+  )
+}

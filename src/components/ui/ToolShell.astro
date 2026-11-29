@@ -1,0 +1,92 @@
+---
+/**
+ * Frame for a live tool page: explanation, the interactive island, inputs/outputs
+ * reference, formulas, "How this works" disclosure and disclaimer.
+ * Slots: default (island), lead, inputs, outputs, formulas, how, notes.
+ */
+import SectionLabel from './SectionLabel.astro';
+interface Props {
+  title: string;
+  domain: string;
+  version?: string;
+}
+const { title, domain, version = 'v1.0' } = Astro.props;
+---
+
+<div class="wrap pt-10 pb-6 md:pt-14">
+  <nav aria-label="Breadcrumb" class="text-[0.85rem] text-muted">
+    <ol class="flex flex-wrap items-center gap-1.5">
+      <li><a href="/tools/" class="hover:text-ink">Tools</a></li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page" class="text-ink-2">{domain}</li>
+    </ol>
+  </nav>
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <span class="badge !text-[0.62rem] text-risk-green"
+      ><span class="inline-block h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>Live</span
+    >
+    <span class="num text-[0.75rem] text-muted">{version}</span>
+  </div>
+  <h1 class="mt-3 max-w-4xl font-serif text-[2.1rem] leading-[1.1] md:text-5xl">{title}</h1>
+  <div class="mt-5 max-w-3xl text-[1.06rem] leading-relaxed text-ink-2 [&_a]:link">
+    <slot name="lead" />
+  </div>
+</div>
+
+<section aria-label="Calculator" class="wrap">
+  <div class="grid-paper border border-rule-strong bg-paper p-4 sm:p-6 md:p-8">
+    <slot />
+  </div>
+</section>
+
+<div class="wrap mt-14 grid gap-12 md:grid-cols-2">
+  <section aria-labelledby="ts-inputs">
+    <SectionLabel index="01">Inputs</SectionLabel>
+    <h2 id="ts-inputs" class="sr-only">Inputs</h2>
+    <div class="mt-4 text-[0.95rem] text-ink-2 [&_dt]:font-medium [&_dt]:text-ink [&_dd]:mb-3 [&_dd]:mt-0.5">
+      <slot name="inputs" />
+    </div>
+  </section>
+  <section aria-labelledby="ts-outputs">
+    <SectionLabel index="02">Outputs</SectionLabel>
+    <h2 id="ts-outputs" class="sr-only">Outputs</h2>
+    <div class="mt-4 text-[0.95rem] text-ink-2 [&_dt]:font-medium [&_dt]:text-ink [&_dd]:mb-3 [&_dd]:mt-0.5">
+      <slot name="outputs" />
+    </div>
+  </section>
+</div>
+
+<section class="wrap mt-12" aria-labelledby="ts-formulas">
+  <SectionLabel index="03">Formulas</SectionLabel>
+  <h2 id="ts-formulas" class="sr-only">Formulas</h2>
+  <div class="mt-4 max-w-3xl text-[0.95rem] text-ink-2">
+    <slot name="formulas" />
+  </div>
+</section>
+
+<section class="wrap mt-10" aria-label="How this works">
+  <details class="group max-w-3xl border-y border-rule">
+    <summary
+      class="flex cursor-pointer list-none items-center justify-between py-4 font-serif text-xl [&::-webkit-details-marker]:hidden"
+    >
+      How this works
+      <span class="num text-lg text-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+    </summary>
+    <div class="space-y-3 pb-6 text-[0.95rem] leading-relaxed text-ink-2 [&_a]:link [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li+li]:mt-1">
+      <slot name="how" />
+    </div>
+  </details>
+</section>
+
+<aside class="wrap mt-10" aria-label="Disclaimer">
+  <div class="max-w-3xl border-l-2 border-rule-strong pl-4 text-[0.85rem] leading-relaxed text-muted">
+    <p class="label-caps mb-1 !text-[0.66rem]">Disclaimer</p>
+    <p>
+      This tool is educational. It implements a simplified reading of the cited Basel standards and has not been
+      validated for regulatory reporting. Your jurisdiction’s implementation may differ. Do not use the output for
+      capital, trading or compliance decisions. Calculations run in your browser; no inputs are sent anywhere. See the
+      full <a class="link" href="/disclaimer/">disclaimer</a>.
+    </p>
+    <slot name="notes" />
+  </div>
+</aside>

@@ -1,0 +1,18 @@
+---
+interface Props {
+  type?: 'note' | 'caveat' | 'key';
+  title?: string;
+}
+const { type = 'note', title } = Astro.props;
+const label = title ?? { note: 'Note', caveat: 'Caveat', key: 'Key point' }[type];
+const tone = {
+  note: 'border-rule-strong bg-paper-2',
+  caveat: 'border-risk-amber bg-risk-amber-soft/50',
+  key: 'border-accent bg-accent-soft/60',
+}[type];
+---
+
+<aside class={`not-prose my-6 border-l-2 px-4 py-3.5 text-[0.97rem] leading-relaxed text-ink-2 ${tone}`}>
+  <p class="label-caps mb-1.5">{label}</p>
+  <div class="space-y-2 [&_a]:link [&_strong]:font-semibold [&_strong]:text-ink"><slot /></div>
+</aside>

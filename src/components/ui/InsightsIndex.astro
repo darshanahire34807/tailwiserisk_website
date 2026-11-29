@@ -1,0 +1,70 @@
+---
+import ArticleCard from './ArticleCard.astro';
+import NewsletterForm from './NewsletterForm.astro';
+import type { Insight } from '../../lib/insights';
+import { TAGS, tagSlug } from '../../config';
+interface Props {
+  entries: Insight[];
+  activeTag?: string;
+}
+const { entries, activeTag } = Astro.props;
+const [first, ...rest] = entries;
+---
+
+<div class="wrap pt-12 md:pt-16">
+  <p class="label-caps">Insights</p>
+  <h1 class="mt-3 font-serif text-4xl md:text-5xl">{activeTag ? activeTag : 'Research notes'}</h1>
+  <p class="mt-4 max-w-2xl text-[1.06rem] text-ink-2">
+    {
+      activeTag
+        ? `Articles tagged ${activeTag}.`
+        : 'Worked examples and regulatory detail on market risk, counterparty credit risk and model validation. Each piece states its assumptions and shows its numbers.'
+    }
+  </p>
+  <nav aria-label="Filter by tag" class="mt-8 border-y border-rule py-3">
+    <ul class="flex flex-wrap items-center gap-2">
+      <li class="label-caps mr-2 !text-[0.66rem]">Filter</li>
+      <li><a class="tag" href="/insights/" aria-current={!activeTag ? 'page' : undefined}>All</a></li>
+      {
+        TAGS.map((t) => (
+          <li>
+            <a class="tag" href={`/insights/tags/${tagSlug(t)}/`} aria-current={activeTag === t ? 'page' : undefined}>
+              {t}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</div>
+
+<div class="wrap mt-10">
+  {
+    entries.length === 0 ? (
+      <p class="border border-rule p-6 text-ink-2">
+        Nothing under this tag yet. The first piece is in progress; subscribe below to get it when it lands.
+      </p>
+    ) : (
+      <>
+        <div class="grid gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-8">
+            <ArticleCard entry={first} headingLevel="h2" size="lg" />
+          </div>
+        </div>
+        {rest.length > 0 && (
+          <div class="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-3 md:gap-8">
+            {rest.map((e) => (
+              <ArticleCard entry={e} headingLevel="h2" />
+            ))}
+          </div>
+        )}
+      </>
+    )
+  }
+</div>
+
+<div class="wrap mt-20">
+  <div class="border-t border-rule pt-12">
+  <NewsletterForm source="insights-index" />
+  </div>
+</div>

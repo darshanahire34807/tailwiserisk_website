@@ -1,0 +1,36 @@
+---
+/**
+ * Minimal consent banner. Disabled by default (ANALYTICS.cookieBannerEnabled),
+ * because Plausible is cookieless. Enable only if you add cookie-setting tools.
+ */
+import { ANALYTICS } from '../../config';
+const enabled = ANALYTICS.cookieBannerEnabled;
+---
+
+{
+  enabled && (
+    <div id="cookie-banner" role="region" aria-label="Cookie notice" hidden class="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl border border-rule-strong bg-paper p-4 text-sm shadow-lg">
+      <p>
+        This site uses cookies for analytics. See the <a class="link" href="/privacy/">privacy notice</a>.
+      </p>
+      <div class="mt-3 flex gap-2">
+        <button type="button" class="btn btn-primary" data-consent="yes">Accept</button>
+        <button type="button" class="btn btn-ghost" data-consent="no">Decline</button>
+      </div>
+      <script is:inline>
+        (function () {
+          var el = document.getElementById('cookie-banner');
+          var v = null;
+          try { v = localStorage.getItem('consent'); } catch (e) {}
+          if (!v) el.hidden = false;
+          el.addEventListener('click', function (e) {
+            var c = e.target && e.target.getAttribute('data-consent');
+            if (!c) return;
+            try { localStorage.setItem('consent', c); } catch (er) {}
+            el.hidden = true;
+          });
+        })();
+      </script>
+    </div>
+  )
+}

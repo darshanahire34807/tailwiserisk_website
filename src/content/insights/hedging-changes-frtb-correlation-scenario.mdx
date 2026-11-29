@@ -1,0 +1,101 @@
+---
+title: 'Hedging your book can change which FRTB correlation scenario sets your capital'
+description: 'Under the FRTB sensitivities-based method a directional book is capitalised under high correlation. Hedge it and the low-correlation scenario can take over, here at 1.4× the medium figure.'
+date: 2026-11-24
+tags: ['FRTB', 'VaR/ES']
+status: published
+---
+
+import FrtbCalculator from '../../components/tools/FrtbCalculator.tsx';
+import Callout from '../../components/ui/Callout.astro';
+
+Most people who first meet the FRTB standardised approach assume that more correlation means more capital. For a long-only book that is right. For a book that holds hedges it is the opposite. The switch happens quietly, inside a calculation that many smaller banks run in a spreadsheet or a vendor engine without ever looking at the intermediate numbers.
+
+## Three scenarios, one maximum
+
+The sensitivities-based method (SBM) does not rely on a single set of correlations. Every prescribed correlation parameter, both the intra-bucket $\rho_{kl}$ and the inter-bucket $\gamma_{bc}$, is evaluated under three scenarios:
+
+$$
+\begin{aligned}
+\rho^{\text{high}} &= \min(1.25\rho,\ 1) \\
+\rho^{\text{medium}} &= \rho \\
+\rho^{\text{low}} &= \max(2\rho - 1,\ 0.75\rho)
+\end{aligned}
+$$
+
+The bank computes delta, vega and curvature capital for every risk class under each scenario, adds the risk classes together within each scenario, and reports the largest of the three totals.[^mar] The maximum is taken once, at the top. You do not get to pick the worst scenario bucket by bucket, and you cannot avoid the one that hurts.
+
+Within a bucket, weighted sensitivities aggregate as
+
+$$
+K_b = \sqrt{\max\!\Big(0,\ \sum_k WS_k^2 + \sum_k \sum_{l \neq k} \rho_{kl} WS_k WS_l\Big)}
+$$
+
+The cross term carries the sign. When $WS_k$ and $WS_l$ have the same sign, a higher $\rho$ adds capital. When they have opposite signs, a higher $\rho$ removes it.
+
+## A two-position example
+
+Take one bucket with two weighted sensitivities and a base correlation of $\rho = 0.9$. The scenarios give $\rho^{\text{high}} = \min(1.125, 1) = 1.00$ and $\rho^{\text{low}} = \max(0.80, 0.675) = 0.80$.
+
+**Directional book**, $WS = (100,\ 90)$:
+
+| Scenario | $\rho$ | $K_b$ |
+| -------- | ---- | --------- |
+| High     | 1.00 | **190.0** |
+| Medium   | 0.90 | 185.2     |
+| Low      | 0.80 | 180.3     |
+
+High binds, as intuition suggests, and the spread is small: high is 2.6% above medium.
+
+**Hedged book**, $WS = (100,\ -90)$:
+
+| Scenario | $\rho$ | $K_b$ |
+| -------- | ---- | -------- |
+| High     | 1.00 | 10.0     |
+| Medium   | 0.90 | 43.6     |
+| Low      | 0.80 | **60.8** |
+
+Now low binds, at 1.4× the medium figure. The high scenario, which a long-only mindset treats as the conservative case, produces the smallest number: at perfect correlation the hedge is perfect, and only the 10 units of net exposure remain.
+
+Two things changed at once. The ranking of the scenarios flipped, and the spread between them widened sharply. For the directional book the three numbers sit within 6% of each other. For the hedged book, low is six times high.
+
+There is a simple reason the ratio lands near 1.4. For a perfectly offsetting pair, $WS_1 = -WS_2 = W$, the formula reduces to $K_b^2 = 2W^2(1-\rho)$. For $\rho \geq 2/3$ the low scenario uses $2\rho - 1$, so $1 - \rho^{\text{low}} = 2(1-\rho)$, which doubles the residual variance. The low-to-medium ratio therefore tends to $\sqrt{2} \approx 1.41$ as a hedge becomes exact. Our book is 90% hedged, so it gets close.[^sqrt2]
+
+## Why this matters for the whole book
+
+Because the maximum is taken on total SBM capital, the binding scenario is a property of the whole portfolio, not of any one desk. A bank whose rates book is mostly hedged and whose FX book is mostly directional may find that each risk class, taken alone, prefers a different scenario. The reported number comes from one scenario, so the risk class that prefers another contributes less than its stand-alone worst case. That is not a loophole; it is how the rule is written. But it has practical consequences:
+
+- **A new hedge can increase reported capital** if it pushes the book towards the low scenario. Expect the trading desk to notice before risk does.
+- **Attribution needs a stated scenario.** "FX delta capital" is three numbers, not one. Allocations that silently mix scenarios will not add up.
+- **Day-on-day jumps can come from a scenario switch** rather than a position change. Track the binding scenario as a daily metric and explain switches in the commentary.
+
+<Callout type="caveat" title="What the example leaves out">
+  <p>
+    ρ = 0.9 is illustrative. Real intra-bucket correlations depend on the risk class and, for interest rates, on the
+    distance between tenors and whether the two sensitivities sit on the same curve. The inter-bucket γ is scaled by the
+    same three rules, so the scenario effect also operates across buckets. Curvature and the default risk charge are
+    computed separately and are not covered here.
+  </p>
+</Callout>
+
+## Try it
+
+The calculator below starts on the hedged book. Move ρ down and watch the gap narrow: below $\rho = 2/3$ the low-scenario rule switches from $2\rho - 1$ to $0.75\rho$, and the penalty for a good hedge shrinks. Then switch to the directional preset and see the ranking reverse.
+
+<div class="not-prose my-8 border border-rule bg-paper p-4 sm:p-6">
+  <FrtbCalculator client:visible uid="article-frtb" compact />
+  <p class="mt-4 border-t border-rule pt-3 text-[0.85rem]">
+    <a class="link" href="/tools/frtb-correlation-scenarios/">Open the full calculator</a> for up to six sensitivities
+    and a custom correlation matrix.
+  </p>
+</div>
+
+## Three things a small team can do this quarter
+
+1. **Report all three scenario totals**, not only the maximum. The gap between them measures how much your capital depends on the correlation assumption.
+2. **Store the binding scenario daily** and alert on a switch. A flip is a model event, not market noise.
+3. **Price the capital effect of a hedge under all three scenarios** before you put it on. A hedge that looks capital-neutral under medium may not be.
+
+[^mar]: Basel Committee on Banking Supervision, _Minimum capital requirements for market risk_ (January 2019), MAR21.6 and MAR21.7.
+
+[^sqrt2]: With $WS = (100, -90)$, $K^{\text{low}} / K^{\text{medium}} = \sqrt{3700/1900} = 1.395$.

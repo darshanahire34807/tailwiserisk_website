@@ -1,0 +1,31 @@
+---
+import type { ToolMeta } from '../../data/tools';
+interface Props {
+  tool: ToolMeta;
+}
+const { tool } = Astro.props;
+const live = tool.status === 'live';
+---
+
+<article class={`relative flex h-full flex-col border border-rule p-5 ${live ? 'bg-paper hover:border-ink' : 'bg-paper-2/60'}`}>
+  <div class="flex items-center justify-between gap-3">
+    <p class="label-caps !text-[0.66rem]">{tool.domain}</p>
+    <span class={`badge !text-[0.62rem] ${live ? 'text-risk-green' : 'text-muted'}`}>
+      {live && <span class="inline-block h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
+      {live ? 'Live' : 'Coming soon'}
+    </span>
+  </div>
+  <h3 class="mt-3 font-serif text-xl leading-snug">
+    {
+      live ? (
+        <a href={`/tools/${tool.slug}/`} class="no-underline after:absolute after:inset-0 hover:text-accent">
+          {tool.title}
+        </a>
+      ) : (
+        tool.title
+      )
+    }
+  </h3>
+  <p class="mt-2 text-[0.93rem] text-ink-2">{tool.summary}</p>
+  <p class="num mt-auto pt-5 text-[0.75rem] text-muted">{tool.spec}</p>
+</article>

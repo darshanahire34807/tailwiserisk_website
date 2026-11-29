@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import InsightsIndex from '../../../components/ui/InsightsIndex.astro';
+import { getInsights } from '../../../lib/insights';
+import { TAGS, tagSlug } from '../../../config';
+
+export async function getStaticPaths() {
+  return TAGS.map((t) => ({ params: { tag: tagSlug(t) }, props: { tag: t } }));
+}
+const { tag } = Astro.props;
+const entries = (await getInsights()).filter((e) => (e.data.tags as string[]).includes(tag));
+---
+
+<BaseLayout title={`${tag} insights`} description={`Articles on ${tag} from Tailwise Risk: worked examples and regulatory detail for practitioners.`}>
+  <InsightsIndex entries={entries} activeTag={tag} />
+</BaseLayout>

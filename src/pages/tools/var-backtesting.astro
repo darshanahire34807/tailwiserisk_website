@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolShell from '../../components/ui/ToolShell.astro';
+import Formula from '../../components/ui/Formula.astro';
+import BacktestTool from '../../components/tools/BacktestTool.tsx';
+---
+
+<BaseLayout
+  title="VaR backtesting traffic light"
+  description="Basel traffic-light zone and plus factor, Kupiec POF test and binomial probability for a VaR backtest. Paste daily P&L and VaR to count exceptions."
+>
+  <ToolShell title="VaR backtesting traffic light" domain="Model Validation">
+    <Fragment slot="lead">
+      <p>
+        A VaR backtest counts the days on which the loss exceeded the VaR and asks whether that count is plausible for
+        the stated confidence level. This tool gives the Basel traffic-light zone and capital plus factor for the
+        standard 250-day, 99% test. It also gives the Kupiec proportion-of-failures test and the binomial probability for
+        any window and level. It reads the result in both directions: too many exceptions suggest the model understates
+        risk, and too few suggest it is overconservative.
+      </p>
+    </Fragment>
+
+    <BacktestTool client:load uid="tool-bt" />
+
+    <Fragment slot="inputs">
+      <dl>
+        <dt>Observations T</dt>
+        <dd>Number of trading days in the backtest window. The Basel zones apply only at T = 250.</dd>
+        <dt>Confidence level</dt>
+        <dd>The VaR confidence level, e.g. 99%. The exception probability under the null is p = 1 − confidence.</dd>
+        <dt>Exceptions x</dt>
+        <dd>Days on which the loss exceeded VaR. Entered directly or counted from your file.</dd>
+        <dt>P&amp;L and VaR data (optional)</dt>
+        <dd>CSV with <code>pnl,var</code> or <code>date,pnl,var</code>. VaR as a positive number. Parsed locally.</dd>
+      </dl>
+    </Fragment>
+    <Fragment slot="outputs">
+      <dl>
+        <dt>Traffic-light zone and plus factor</dt>
+        <dd>Green 0–4, yellow 5–9, red 10 or more, with plus factors 0, 0.40–0.85 and 1.00. Shown only at T = 250, 99%.</dd>
+        <dt>Kupiec LR and p-value</dt>
+        <dd>The likelihood-ratio statistic and its χ²(1) p-value. Finite at x = 0 and x = T.</dd>
+        <dt>P(X ≤ x)</dt>
+        <dd>Binomial cumulative probability of observing x or fewer exceptions if the model is correct.</dd>
+        <dt>Two-sided reading</dt>
+        <dd>Flags too many and suspiciously few exceptions at the 5% level.</dd>
+      </dl>
+    </Fragment>
+
+    <Fragment slot="formulas">
+      <p>Under the null hypothesis that the model is correctly calibrated, exceptions are binomial:</p>
+      <Formula tex={String.raw`X \sim \text{Bin}(T,\ p), \qquad p = 1 - \text{confidence}, \qquad P(X \le x) = \sum_{k=0}^{x} \binom{T}{k} p^k (1-p)^{T-k}`} />
+      <p>Kupiec’s proportion-of-failures statistic, with <Formula display={false} tex={String.raw`\hat p = x/T`} />:</p>
+      <Formula
+        tex={String.raw`LR_{POF} = -2 \ln\!\left[\frac{(1-p)^{T-x}\, p^{x}}{(1-\hat p)^{T-x}\, \hat p^{\,x}}\right] \ \sim\ \chi^2_1`}
+        label="Kupiec (1995)"
+      />
+      <p>The terms use the convention 0 · ln 0 = 0, so the statistic is finite at the edges:</p>
+      <Formula tex={String.raw`x = 0:\ LR = -2T\ln(1-p) \qquad\qquad x = T:\ LR = -2T\ln p`} />
+      <p>Basel traffic light for T = 250 at 99%, with the multiplier 3 + plus factor:</p>
+      <div class="not-prose mt-3 overflow-x-auto">
+        <table class="num w-full max-w-xl text-[0.88rem]">
+          <caption class="sr-only">Basel traffic light zones and plus factors</caption>
+          <thead>
+            <tr class="border-b border-ink text-left">
+              <th scope="col" class="py-1.5 pr-4 font-sans font-medium">Zone</th>
+              <th scope="col" class="py-1.5 pr-4 font-sans font-medium">Exceptions</th>
+              <th scope="col" class="py-1.5 font-sans font-medium">Plus factor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-rule"><td class="py-1.5 pr-4 font-sans text-risk-green">Green</td><td class="pr-4">0–4</td><td>0.00</td></tr>
+            <tr class="border-b border-rule"><td class="py-1.5 pr-4 font-sans text-risk-amber">Yellow</td><td class="pr-4">5 / 6 / 7 / 8 / 9</td><td>0.40 / 0.50 / 0.65 / 0.75 / 0.85</td></tr>
+            <tr class="border-b border-rule"><td class="py-1.5 pr-4 font-sans text-risk-red">Red</td><td class="pr-4">10+</td><td>1.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+
+    <Fragment slot="how">
+      <ol>
+        <li>An exception is a day on which the loss, −P&amp;L, is strictly greater than VaR.</li>
+        <li>The Basel zone is a lookup on the count, valid only for 250 observations of 99% VaR.</li>
+        <li>
+          The Kupiec test compares the likelihood of the observed exception rate under p with its likelihood under the
+          maximum-likelihood rate x/T. Under the null, LR is approximately χ² with one degree of freedom; the p-value is
+          P(χ²₁ ≥ LR) = erfc(√(LR/2)).
+        </li>
+        <li>
+          The reading is two-sided at 5%. With T = 250 at 99% the expected count is 2.5. Zero exceptions gives LR = 5.03
+          and p = 0.025: a rejection, on the side of overconservatism.
+        </li>
+        <li>
+          Kupiec tests only the frequency of exceptions, not whether they cluster. Pair it with an independence test,
+          such as Christoffersen’s, before drawing conclusions about the model.
+        </li>
+      </ol>
+      <p>
+        The zone thresholds come from the Basel Committee’s 1996 supervisory framework for the use of backtesting. FRTB
+        retains a traffic-light approach for the bank-wide backtest of internal models.
+      </p>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

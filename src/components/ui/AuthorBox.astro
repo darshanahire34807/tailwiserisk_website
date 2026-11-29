@@ -1,0 +1,24 @@
+---
+import { LINKS, SITE } from '../../config';
+import PhotoPlaceholder from './PhotoPlaceholder.astro';
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<div class="flex flex-col gap-5 border border-rule bg-paper p-5 sm:flex-row sm:items-start">
+  <PhotoPlaceholder size={compact ? 72 : 96} />
+  <div>
+    <p class="font-serif text-xl">{SITE.author}</p>
+    <p class="num mt-1 text-[0.8rem] text-muted">MSc Statistics · CQF · FRM</p>
+    <p class="mt-3 text-[0.95rem] text-ink-2">
+      Market risk quant with more than eight years in VaR and stressed VaR production, market data strategy and
+      regulatory reporting. Writes Tailwise Risk for practitioners at banks that run Basel rules without a large quant team.
+    </p>
+    <p class="mt-3 flex flex-wrap gap-4 text-[0.9rem]">
+      <a href="/about/" class="link">About</a>
+      {LINKS.linkedin && <a href={LINKS.linkedin} class="link" rel="me noopener">LinkedIn</a>}
+    </p>
+  </div>
+</div>

@@ -1,0 +1,57 @@
+---
+import Monogram from '../ui/Monogram.astro';
+import { LINKS, NAV, SITE } from '../../config';
+const year = new Date().getFullYear();
+---
+
+<footer class="inverse mt-16">
+  <div class="wrap grid gap-10 py-14 md:grid-cols-12">
+    <div class="md:col-span-5">
+      <div class="flex items-center gap-2.5">
+        <Monogram size={28} />
+        <span class="font-serif text-xl"><span class="font-semibold">Tailwise</span><span class="text-ink-2"> Risk</span></span>
+      </div>
+      <p class="mt-4 max-w-sm text-[0.95rem] text-ink-2">
+        Quantitative analysis of market risk, counterparty credit risk and model validation for banks that run Basel
+        rules with a small team.
+      </p>
+    </div>
+    <nav aria-label="Footer" class="grid grid-cols-2 gap-8 text-sm md:col-span-7 md:grid-cols-3">
+      <div>
+        <h2 class="label-caps mb-3">Read</h2>
+        <ul class="space-y-2">
+          {NAV.map((n) => <li><a class="text-ink-2 no-underline hover:text-ink hover:underline" href={n.href}>{n.label}</a></li>)}
+          <li><a class="text-ink-2 no-underline hover:text-ink hover:underline" href="/insights/rss.xml">RSS feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="label-caps mb-3">Contact</h2>
+        <ul class="space-y-2">
+          {
+            LINKS.linkedin && (
+              <li>
+                <a class="text-ink-2 no-underline hover:text-ink hover:underline" href={LINKS.linkedin} rel="me noopener">LinkedIn</a>
+              </li>
+            )
+          }
+          <li><a class="text-ink-2 no-underline hover:text-ink hover:underline break-all" href={`mailto:${LINKS.email}`}>{LINKS.email}</a></li>
+          <li><a class="text-ink-2 no-underline hover:text-ink hover:underline" href="/contact/">Contact form</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="label-caps mb-3">Legal</h2>
+        <ul class="space-y-2">
+          <li><a class="text-ink-2 no-underline hover:text-ink hover:underline" href="/privacy/">Privacy</a></li>
+          <li><a class="text-ink-2 no-underline hover:text-ink hover:underline" href="/terms/">Terms</a></li>
+          <li><a class="text-ink-2 no-underline hover:text-ink hover:underline" href="/disclaimer/">Disclaimer</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="border-t border-rule">
+    <div class="wrap flex flex-col gap-2 py-5 text-[0.8rem] text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>Educational content. Not investment, legal or regulatory advice.</p>
+      <p class="num">© {year} {SITE.name}</p>
+    </div>
+  </div>
+</footer>

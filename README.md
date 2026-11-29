@@ -1,0 +1,137 @@
+# tailwiserisk.com
+
+Static site for **Tailwise Risk**: quantitative risk research on market risk, FRTB, counterparty credit risk (CCR/CVA) and model validation.
+
+- **Stack:** Astro 7 (static output), TypeScript, Tailwind CSS 4, MDX content collections, Preact islands, KaTeX (rendered at build time).
+- **JavaScript:** shipped only for the two calculator islands and a few-line theme toggle. Every other page is plain HTML and CSS.
+- **Fonts:** Source Serif 4, IBM Plex Sans and IBM Plex Mono are self-hosted from `src/assets/fonts`. Astro's font API generates metric-matched fallbacks, so fonts cause no layout shift. There is no Google Fonts request at runtime.
+- **Config:** every external URL, ID and switch lives in [`src/config.ts`](src/config.ts). Search it for `TODO`.
+
+## Local development
+
+Requires Node 22.12 or later.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev        # http://localhost:4321
+```
+
+```bash
+npm test           # Vitest: tool maths, presets, edge cases
+```
+
+```bash
+npm run check      # astro check (TypeScript)
+```
+
+```bash
+npm run build && npm run preview
+```
+
+## Project layout
+
+```
+src/
+  config.ts                 external links, IDs, analytics switch, book data
+  content.config.ts         insights collection schema
+  content/insights/*.mdx    articles (one file per article)
+  data/tools.ts             tool registry (cards on /tools)
+  lib/                      pure, unit-tested maths: frtb.ts, backtest.ts, stats.ts
+  components/
+    tools/                  Preact islands (FrtbCalculator, BacktestTool, PnlChart)
+    ui/                     Callout, Formula, MetricCard, ToolShell, NewsletterForm, BookCTA, ...
+    layout/                 Header, Footer, ThemeToggle, CookieBanner (disabled)
+  layouts/                  BaseLayout (SEO, OG, JSON-LD), LegalLayout
+  pages/                    routes
+public/                     favicons, OG image, robots.txt, _headers, downloads/
+scripts/generate-brand.ts   regenerates favicons and the OG image
+tests/                      Vitest suites
+```
+
+## Adding an article
+
+Create `src/content/insights/my-slug.mdx`:
+
+```mdx
+---
+title: 'Article title'
+description: 'One or two sentences. Used for the card, meta description and RSS.'
+date: 2027-01-15
+tags: ['FRTB']            # one or more of: FRTB, CCR, CVA, VaR/ES, Validation, Careers
+status: published         # or coming-soon (shows the summary and a notify form)
+---
+
+import Callout from '../../components/ui/Callout.astro';
+
+Text with inline maths $\rho$ and display maths:
+
+$$ K_b = \sqrt{\sum_k WS_k^2} $$
+
+<Callout type="caveat">Something to watch.</Callout>
+
+A footnote.[^1]
+
+[^1]: Source.
+```
+
+The URL is `/insights/my-slug/`. The table of contents is built from `##` headings. Reading time, JSON-LD, canonical URL, the RSS entry, the sitemap entry and the related articles are all generated. To embed a tool, import it and add `client:visible`, as the FRTB article does.
+
+To add a new tag, extend `TAGS` in `src/config.ts`. A tag page is generated at `/insights/tags/<tag>/`.
+
+## Adding a tool
+
+1. Put the maths in `src/lib/<tool>.ts` as pure functions, and add tests in `tests/<tool>.test.ts`.
+2. Build the UI as a Preact component in `src/components/tools/`.
+3. Create `src/pages/tools/<slug>.astro` using `ToolShell`. It has slots for `lead`, `inputs`, `outputs`, `formulas`, `how` and `notes`, and the island goes in the default slot with `client:load`.
+4. Register the tool in `src/data/tools.ts` with `status: 'live'`. Coming-soon tools only need the registry entry.
+
+## Regenerating brand assets
+
+```bash
+node scripts/generate-brand.ts
+```
+
+This writes `public/favicon.svg`, `favicon.ico`, the PNG icons and `og-default.png`. It needs Node 22.18 or later (for TypeScript type stripping), `sharp`, and Playwright with Chromium for the OG image.
+
+## Deploying to Cloudflare Pages
+
+1. Push the repository to GitHub.
+2. In Cloudflare, go to **Workers & Pages → Create → Pages → Connect to Git** and select the repository.
+3. Build settings:
+   - Framework preset: **Astro**
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+   - Environment variable: `NODE_VERSION` = `22`
+4. Save and deploy. Every push to the production branch redeploys, and other branches get preview URLs.
+
+`public/_headers` sets security headers (including a CSP that allows `plausible.io` for analytics), long-lived caching for hashed assets in `/_astro/`, and `noindex` on `/downloads/`. Cloudflare Pages serves `dist/404.html` for unknown routes automatically.
+
+### Connecting tailwiserisk.com
+
+**If the domain's DNS is on Cloudflare (recommended):**
+
+1. Open the Pages project, then **Custom domains → Set up a custom domain** and enter `tailwiserisk.com`. Cloudflare creates the CNAME (flattened at the apex) for you.
+2. Add `www.tailwiserisk.com` as a second custom domain.
+3. Redirect `www` to the apex. Under **Rules → Redirect Rules**, add: hostname equals `www.tailwiserisk.com`, then dynamic redirect to `concat("https://tailwiserisk.com", http.request.uri.path)`, status 301.
+4. Under **SSL/TLS**, set the mode to **Full (strict)** and turn on **Always Use HTTPS**.
+
+**If DNS stays at another registrar:**
+
+- `www`: add a `CNAME` record pointing `www` to `<project>.pages.dev`.
+- Apex: many registrars cannot CNAME the apex. Use ALIAS/ANAME if the registrar supports it; otherwise move the nameservers to Cloudflare, which is free and the simplest option.
+- Then add both hostnames under **Custom domains** in the Pages project so certificates are issued.
+
+The canonical host is `https://tailwiserisk.com`, set as `site` in `astro.config.mjs` and `SITE.url` in `src/config.ts`.
+
+## Analytics and cookies
+
+Analytics are off by default. To turn on Plausible, set `ANALYTICS.PLAUSIBLE_DOMAIN = 'tailwiserisk.com'` in `src/config.ts`. Plausible is cookieless, so no banner is needed. `CookieBanner.astro` is built but disabled (`cookieBannerEnabled: false`); enable it only if you add tools that set cookies, and update `/privacy` at the same time.
+
+## Forms
+
+- **Newsletter:** set `NEWSLETTER.actionUrl` to the provider's HTML form endpoint (Buttondown, Kit, MailerLite and others all accept a POST with an `email` field), plus any `hiddenFields`. While it is empty, the buttons fall back to a pre-filled `mailto:`.
+- **Resource gate:** uses `NEWSLETTER.resourceActionUrl`, or `actionUrl` if that is empty. Configure the provider's automation to email the PDF link to subscribers tagged `resource-var-checklist`.
+- **Contact:** set `CONTACT.formEndpoint`, for example to a Formspree URL. While it is empty, the form submits through `mailto:`.

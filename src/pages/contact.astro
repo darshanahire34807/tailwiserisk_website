@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT, LINKS } from '../config';
+const endpoint = CONTACT.formEndpoint;
+const action = endpoint || `mailto:${LINKS.email}?subject=${encodeURIComponent('Message via tailwiserisk.com')}`;
+---
+
+<BaseLayout
+  title="Contact"
+  description="Questions, corrections and collaboration on market risk, FRTB, counterparty credit risk and model validation."
+>
+  <div class="wrap pt-12 md:pt-16">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="label-caps">Contact</p>
+        <h1 class="mt-3 font-serif text-4xl leading-[1.1] md:text-5xl">Questions, corrections and collaboration</h1>
+        <p class="mt-5 text-[1.04rem] text-ink-2">
+          If a number on this site looks wrong, say so; corrections are credited. Questions about an article or a tool
+          are welcome, as are ideas for joint research, guest notes and talks.
+        </p>
+        <p class="mt-5 text-[0.95rem] text-ink-2">
+          Prefer email? Write to <a class="link break-all" href={`mailto:${LINKS.email}`}>{LINKS.email}</a>.
+        </p>
+        <p class="mt-6 border-l-2 border-rule-strong pl-3 text-[0.85rem] text-muted">
+          Please don’t send confidential bank data or client information. Replies are personal views and educational
+          only.
+        </p>
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7">
+        <form
+          action={action}
+          method="post"
+          enctype={endpoint ? undefined : 'text/plain'}
+          class="space-y-5 border border-rule-strong bg-paper p-5 sm:p-7"
+        >
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="c-name" class="field-label">Name</label>
+              <input id="c-name" name="name" type="text" autocomplete="name" required class="field" />
+            </div>
+            <div>
+              <label for="c-email" class="field-label">Email</label>
+              <input id="c-email" name="email" type="email" autocomplete="email" required class="field" />
+            </div>
+          </div>
+          <div>
+            <label for="c-org" class="field-label">Organisation <span class="font-normal text-muted">(optional)</span></label>
+            <input id="c-org" name="organisation" type="text" autocomplete="organization" class="field" />
+          </div>
+          <div>
+            <label for="c-msg" class="field-label">Message</label>
+            <textarea id="c-msg" name="message" rows="7" required class="field"></textarea>
+          </div>
+          {endpoint && <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />}
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <button type="submit" class="btn btn-primary justify-center">Send message</button>
+            <p class="text-[0.78rem] text-muted">
+              {endpoint ? 'Sent securely via our form processor.' : 'Opens your mail app with the message.'}{' '}
+              <a class="link" href="/privacy/">Privacy</a>.
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
