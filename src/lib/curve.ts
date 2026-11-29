@@ -1,7 +1,31 @@
 /**
- * Geometry for the brand's loss-distribution motif (logo, hero, OG image).
- * A Gumbel density: right-skewed with a heavier right (loss) tail.
+ * Geometry for the brand's distribution motif (logo, hero, 404, OG image, book).
+ * The brand curve is a normal density with both tails shaded, matching the
+ * book cover: left tail in pale grey, right (loss) tail in gold.
+ * A Gumbel (right-skewed) density is kept for illustrations that need skew.
  */
+
+export const normalPdf = (z: number) => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+
+/** Standard normal quantile (Acklam, relative error < 1.2e-9). */
+export function normalQuantile(p: number): number {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const pl = 0.02425;
+  if (p < pl) {
+    const q = Math.sqrt(-2 * Math.log(p));
+    return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  }
+  if (p > 1 - pl) return -normalQuantile(1 - p);
+  const q = p - 0.5;
+  const r = q * q;
+  return ((((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/** Expected shortfall of a standard normal at level p: φ(q_p) / (1 − p). */
+export const normalES = (p: number) => normalPdf(normalQuantile(p)) / (1 - p);
 
 export const gumbelPdf = (z: number) => Math.exp(-(z + Math.exp(-z)));
 export const gumbelQuantile = (p: number) => -Math.log(-Math.log(p));
@@ -23,8 +47,10 @@ export function gumbelES(p: number): number {
 export interface CurveGeom {
   /** Stroke path of the density */
   line: string;
-  /** Closed area under the curve beyond the tail threshold */
+  /** Closed area under the curve beyond the (right) tail threshold */
   tail: string;
+  /** Closed area under the curve below `leftTailTo` (empty string if not requested) */
+  leftTail: string;
   /** Closed area under the whole curve */
   area: string;
   xOf: (z: number) => number;
@@ -45,6 +71,8 @@ export function densityPaths(opts: {
   zMin?: number;
   zMax?: number;
   tailFrom: number;
+  leftTailTo?: number;
+  pdf?: 'gumbel' | 'normal';
   samples?: number;
   precision?: number;
 }): CurveGeom {
@@ -57,12 +85,15 @@ export function densityPaths(opts: {
     zMin = -2.6,
     zMax = 6.5,
     tailFrom,
+    leftTailTo,
+    pdf = 'gumbel',
     samples = 160,
     precision = 2,
   } = opts;
-  const peak = gumbelPdf(0);
+  const f = pdf === 'normal' ? normalPdf : gumbelPdf;
+  const peak = f(0);
   const xOf = (z: number) => left + ((z - zMin) / (zMax - zMin)) * (right - left);
-  const yOf = (z: number) => baseline - (gumbelPdf(z) / peak) * (baseline - top);
+  const yOf = (z: number) => baseline - (f(z) / peak) * (baseline - top);
   const r = (v: number) => Number(v.toFixed(precision));
   const pts: [number, number][] = [];
   for (let i = 0; i <= samples; i++) {
@@ -77,7 +108,13 @@ export function densityPaths(opts: {
     `M${r(xOf(tailFrom))} ${baseline} L` +
     tailPts.map((p) => p.join(' ')).join(' L') +
     ` L${r(xOf(zMax))} ${baseline} Z`;
-  return { line, tail, area, xOf, yOf };
+  let leftTail = '';
+  if (leftTailTo !== undefined) {
+    const lp = pts.filter(([x]) => x < xOf(leftTailTo));
+    lp.push([r(xOf(leftTailTo)), r(yOf(leftTailTo))]);
+    leftTail = `M${r(xOf(zMin))} ${baseline} L` + lp.map((p) => p.join(' ')).join(' L') + ` L${r(xOf(leftTailTo))} ${baseline} Z`;
+  }
+  return { line, tail, leftTail, area, xOf, yOf };
 }
 
 /** Shared monogram geometry (logo component, favicons, OG image). */
@@ -86,11 +123,13 @@ export const MONOGRAM = {
   height: 32,
   baseline: 25,
   top: 6,
-  left: 3,
-  right: 29,
-  zMin: -2.2,
-  zMax: 4.6,
-  tailFrom: 1.25,
-  samples: 48,
+  left: 2.5,
+  right: 29.5,
+  zMin: -3.3,
+  zMax: 3.3,
+  tailFrom: 1.15,
+  leftTailTo: -1.15,
+  pdf: 'normal',
+  samples: 56,
   precision: 2,
 } as const;

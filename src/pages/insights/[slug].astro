@@ -99,7 +99,7 @@ const articleLd = {
               It will go out to newsletter subscribers first. Subscribe to get it, and one deep dive a month after that.
             </p>
             <div class="mt-6">
-              <NewsletterForm id="notify" compact headline="Get it when it’s published" body="One email a month. No spam." source={`soon-${entry.id}`} />
+              <NewsletterForm id="notify" compact headline="Get it when it’s published" body="One email a month. No spam." />
             </div>
           </div>
         </div>
@@ -136,7 +136,7 @@ const articleLd = {
     !soon && (
       <section class="wrap mt-16" aria-label="Newsletter">
         <div class="max-w-3xl border-t-2 border-ink pt-8">
-          <NewsletterForm id="article-newsletter" compact source={`article-${entry.id}`} />
+          <NewsletterForm id="article-newsletter" compact />
         </div>
       </section>
     )

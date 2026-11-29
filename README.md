@@ -4,6 +4,7 @@ Static site for **Tailwise Risk**: quantitative risk research on market risk, FR
 
 - **Stack:** Astro 7 (static output), TypeScript, Tailwind CSS 4, MDX content collections, Preact islands, KaTeX (rendered at build time).
 - **JavaScript:** shipped only for the two calculator islands and a few-line theme toggle. Every other page is plain HTML and CSS.
+- **Brand:** navy `#1B2A4A` and gold `#C9A84C`, matching the book cover. Gold is decorative only on light backgrounds; text uses a darker gold that passes AA (see `src/styles/global.css`).
 - **Fonts:** Source Serif 4, IBM Plex Sans and IBM Plex Mono are self-hosted from `src/assets/fonts`. Astro's font API generates metric-matched fallbacks, so fonts cause no layout shift. There is no Google Fonts request at runtime.
 - **Config:** every external URL, ID and switch lives in [`src/config.ts`](src/config.ts). Search it for `TODO`.
 
@@ -132,6 +133,16 @@ Analytics are off by default. To turn on Plausible, set `ANALYTICS.PLAUSIBLE_DOM
 
 ## Forms
 
-- **Newsletter:** set `NEWSLETTER.actionUrl` to the provider's HTML form endpoint (Buttondown, Kit, MailerLite and others all accept a POST with an `email` field), plus any `hiddenFields`. While it is empty, the buttons fall back to a pre-filled `mailto:`.
-- **Resource gate:** uses `NEWSLETTER.resourceActionUrl`, or `actionUrl` if that is empty. Configure the provider's automation to email the PDF link to subscribers tagged `resource-var-checklist`.
-- **Contact:** set `CONTACT.formEndpoint`, for example to a Formspree URL. While it is empty, the form submits through `mailto:`.
+- **Newsletter ("The Tail", on Kit):** `NEWSLETTER.newsletterFormUrl` takes the Kit form action URL. The book waitlist uses the same form.
+- **Checklist gate:** `NEWSLETTER.checklistFormUrl` takes the Kit form whose incentive email delivers `/downloads/var-model-validation-checklist.pdf`.
+- **Source tag:** every signup posts a hidden `fields[source]` of `newsletter`, `checklist` or `book-waitlist`. Create a matching custom field called `source` in Kit.
+- **Fallback:** any form whose URL is empty falls back to a pre-filled `mailto:`.
+- **Contact:** set `CONTACT.formEndpoint` to the Formspree URL. While it is empty, the form submits through `mailto:`.
+
+## Book assets
+
+The cover lives in `src/assets/book/`, with a 1× file and an @2x file. `BookCover.astro` builds AVIF and WebP versions at 1× and 2× through `astro:assets`. Never commit the book PDF or any book text beyond the three approved excerpts in `src/data/book-samples.ts`.
+
+## Founder photo
+
+Drop a square JPG at `public/images/darshan.jpg`. `AuthorPhoto.astro` checks for it at build time and falls back to the brand monogram.

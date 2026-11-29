@@ -1,7 +1,100 @@
 ---
-title: 'SA-CCR for a bank whose derivatives book is only FX forwards and vanilla IRS'
-description: 'Most of SA-CCR’s complexity never touches a simple book. We work through replacement cost, the PFE multiplier and the two add-ons a typical regional bank actually needs.'
-date: 2026-12-22
-tags: ['CCR']
-status: coming-soon
+title: "SA-CCR for a bank whose derivatives book is only FX forwards and vanilla IRS"
+description: "Most regional banks run a handful of FX forwards and swaps for clients and hedging. A worked SA-CCR calculation for one unmargined netting set, and the three numbers that drive the answer."
+date: 2026-12-17
+tags: ["CCR"]
+status: published
 ---
+
+For a bank with a small derivatives book, SA-CCR exposure is driven by three things: how long the swaps run, how much negative MtM you can bring to the table, and the 1.4 alpha that sits on top of everything. This article works one netting set end to end, the way a small bank's credit risk team would.
+
+## The formula, without the noise
+
+Exposure at default for a netting set is:
+
+$$
+EAD = \alpha \times (RC + PFE), \qquad \alpha = 1.4
+$$
+
+For an **unmargined** netting set:
+
+- **Replacement cost:** RC = max(V − C, 0), where V is the net MtM and C the net collateral held.
+- **Potential future exposure:** PFE = multiplier × AddOn<sup>aggregate</sup>.
+- **Multiplier:** min\{1, 0.05 + 0.95 × exp[(V − C) / (2 × 0.95 × AddOn<sup>aggregate</sup>)]\}. It only drops below 1 when the netting set is out of the money or over-collateralised.
+- **Aggregate add-on:** the sum of the asset-class add-ons. There is no diversification between interest rates and FX.
+
+## The netting set
+
+One corporate client, no CSA, two trades. Reporting currency USD.
+
+| Trade | Notional | Remaining maturity | MtM to bank |
+| --- | --- | --- | --- |
+| FX forward, bank buys EUR | USD 10m equivalent | 6 months | +0.2m |
+| IRS, bank pays fixed USD | USD 50m | 4 years | −0.5m |
+
+Net MtM V = −0.3m, collateral C = 0.
+
+## Step 1: Replacement cost
+
+RC = max(−0.3, 0) = **0**. The negative MtM does not reduce exposure below zero. It only works through the multiplier.
+
+## Step 2: FX add-on
+
+FX hedging sets are per currency pair, with full offset inside a pair.
+
+- Adjusted notional: USD 10m (the foreign leg converted to reporting currency)
+- Supervisory delta: +1
+- Maturity factor (unmargined): √(min(M, 1 year) / 1 year) = √0.5 = 0.707
+- Supervisory factor: 4%
+
+AddOn<sub>FX</sub> = 4% × 10m × 0.707 = **0.283m**
+
+## Step 3: Interest rate add-on
+
+The adjusted notional for interest rate trades is scaled by supervisory duration:
+
+$$
+SD = \frac{e^{-0.05\,S} - e^{-0.05\,E}}{0.05}
+$$
+
+With start S = 0 and end E = 4 years, SD = (1 − e<sup>−0.2</sup>) / 0.05 = 3.625.
+
+- Adjusted notional: 50m × 3.625 = 181.3m
+- Maturity factor: 1 (maturity above one year)
+- Maturity bucket: 1–5 years, so no cross-bucket offset to compute
+- Supervisory factor: 0.5%
+
+AddOn<sub>IR</sub> = 0.5% × 181.3m = **0.906m**
+
+## Step 4: Multiplier and PFE
+
+Aggregate add-on = 0.906 + 0.283 = 1.189m.
+
+Multiplier = 0.05 + 0.95 × exp[−0.3 / (2 × 0.95 × 1.189)] = 0.05 + 0.95 × 0.876 = **0.882**.
+
+PFE = 0.882 × 1.189 = **1.049m**.
+
+## Step 5: EAD
+
+EAD = 1.4 × (0 + 1.049) = **1.468m**
+
+## What actually drove the number
+
+| Driver | Effect |
+| --- | --- |
+| IRS supervisory duration | 76% of the aggregate add-on comes from one 4-year swap |
+| Short FX maturity | The 6-month maturity factor cut the FX add-on by 29% (0.283m vs 0.400m at one year or more) |
+| Negative MtM | Only about 12% relief through the multiplier, despite the set being 0.3m out of the money |
+| Alpha | 40% added to the whole PFE, with nothing to offset it |
+
+Three practical points follow for a small bank:
+
+1. **Tenor is the lever.** Supervisory duration grows almost linearly in tenor for short maturities, so a client's 7-year swap costs roughly 1.6 times the add-on of the 4-year one.
+2. **Netting agreements only help inside an asset class.** An FX forward cannot offset a swap. Netting the two trades together leaves the add-ons unchanged. What it buys is MtM netting: split them into separate netting sets and the FX forward's +0.2m becomes replacement cost, while the swap's −0.5m can only help its own set's multiplier.
+3. **Margining changes everything.** A CSA with daily margin replaces the √(M / 1 year) maturity factor with one based on the margin period of risk, and RC picks up the threshold and minimum transfer amount. For a small bank, a CSA with its largest clients is often the single biggest SA-CCR saving available.
+
+## Proportionality
+
+Jurisdictions treat small derivatives books differently. In the EU, for example, banks below size thresholds can use a simplified SA-CCR or the original exposure method instead of the full approach. Check your own regulator's current text, including whether a simplified approach is available to you, before building anything.
+
+**The takeaway:** for a vanilla book, SA-CCR is mostly a function of swap tenor and the alpha. Model those two first, and you have most of the number.

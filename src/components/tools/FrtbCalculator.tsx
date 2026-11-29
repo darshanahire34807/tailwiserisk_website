@@ -340,7 +340,7 @@ export default function FrtbCalculator({ compact = false, uid = 'frtb', initialP
 
           {result && (
             <dl class="mt-4 grid grid-cols-2 gap-3">
-              <div class="border-t-2 border-accent pt-2">
+              <div class="border-t-2 border-gold pt-2">
                 <dt class="label-caps !text-[0.66rem]">Binding scenario</dt>
                 <dd class="mt-0.5 text-lg font-semibold">{NAMES[result.binding]}</dd>
               </div>

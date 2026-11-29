@@ -1,10 +1,11 @@
 ---
 /**
- * Hero visual: simulated daily-loss histogram, fitted density, and the 97.5% tail
- * (the FRTB expected shortfall region) shaded. All geometry built at compile time.
+ * Hero visual, aligned with the book cover: a normal one-day loss distribution with
+ * both 2.5% tails shaded (left in pale grey, right in gold), a simulated histogram,
+ * and the FRTB 97.5% VaR / ES markers. Geometry is built at compile time.
  * Animation is CSS only and disabled under prefers-reduced-motion.
  */
-import { densityPaths, gumbelES, gumbelPdf, gumbelQuantile } from '../../lib/curve';
+import { densityPaths, normalES, normalPdf, normalQuantile } from '../../lib/curve';
 
 const W = 640;
 const H = 380;
@@ -12,48 +13,61 @@ const base = 300;
 const top = 70;
 const left = 28;
 const right = 612;
-const zMin = -2.6;
-const zMax = 7;
-const q975 = gumbelQuantile(0.975);
-const es975 = gumbelES(0.975);
-const q99 = gumbelQuantile(0.99);
+const zMin = -3.6;
+const zMax = 3.6;
+const q975 = normalQuantile(0.975);
+const es975 = normalES(0.975);
+const q99 = normalQuantile(0.99);
 
-const g = densityPaths({ width: W, height: H, baseline: base, top, left, right, zMin, zMax, tailFrom: q975, samples: 220 });
+const g = densityPaths({
+  width: W,
+  height: H,
+  baseline: base,
+  top,
+  left,
+  right,
+  zMin,
+  zMax,
+  tailFrom: q975,
+  leftTailTo: -q975,
+  pdf: 'normal',
+  samples: 220,
+});
 
 // Deterministic "observed" histogram: density × small seeded noise.
-let seed = 7;
+let seed = 11;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const bins = 38;
+const bins = 36;
 const bw = (zMax - zMin) / bins;
-const peak = gumbelPdf(0);
+const peak = normalPdf(0);
 const bars = Array.from({ length: bins }, (_, i) => {
   const zc = zMin + (i + 0.5) * bw;
-  const h = (gumbelPdf(zc) / peak) * (base - top) * (0.86 + 0.22 * rnd());
+  const h = (normalPdf(zc) / peak) * (base - top) * (0.86 + 0.22 * rnd());
   const x0 = g.xOf(zMin + i * bw) + 1;
   const x1 = g.xOf(zMin + (i + 1) * bw) - 1;
-  return { x: +x0.toFixed(1), w: +(x1 - x0).toFixed(1), h: +h.toFixed(1), tail: zc > q975, i };
+  const zone = zc > q975 ? 'right' : zc < -q975 ? 'left' : 'body';
+  return { x: +x0.toFixed(1), w: +(x1 - x0).toFixed(1), h: +h.toFixed(1), zone, i };
 });
 
 const xVar = g.xOf(q975);
 const xEs = g.xOf(es975);
-const xVar99 = g.xOf(q99);
-const ticks = [-2, 0, 2, 4, 6];
+const ticks = [-3, -2, -1, 0, 1, 2, 3];
 ---
 
 <figure class="hero-dist relative" aria-labelledby="hero-dist-cap">
   <svg viewBox={`0 0 ${W} ${H}`} class="h-auto w-full" role="img" aria-labelledby="hero-dist-title hero-dist-desc">
     <title id="hero-dist-title">Illustrative one-day loss distribution</title>
     <desc id="hero-dist-desc">
-      A right-skewed loss distribution. The 97.5% value-at-risk threshold is marked; the tail beyond it is shaded, and the
-      expected shortfall, the average loss in that tail, sits further to the right. The 99% VaR lies close to the 97.5%
-      expected shortfall.
+      A bell-shaped one-day loss distribution with both 2.5% tails shaded, the loss tail in gold. The 97.5% value-at-risk
+      threshold is marked at 1.96 standard deviations; the expected shortfall, the average loss in the shaded tail, sits
+      further right at 2.34 standard deviations, almost exactly where the 99% VaR would be.
     </desc>
     <defs>
       <pattern id="hd-grid" width="16" height="16" patternUnits="userSpaceOnUse">
         <path d="M16 0H0V16" fill="none" stroke="var(--grid)" stroke-width="1"></path>
       </pattern>
       <pattern id="hd-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <path d="M0 0V5" stroke="var(--accent)" stroke-width="1.4"></path>
+        <path d="M0 0V5" stroke="var(--gold)" stroke-width="1.6"></path>
       </pattern>
     </defs>
     <rect x="0" y="0" width={W} height={H} fill="url(#hd-grid)"></rect>
@@ -66,13 +80,13 @@ const ticks = [-2, 0, 2, 4, 6];
           <g>
             <path d={`M${g.xOf(t)} ${base} v5`} stroke="var(--rule-strong)" />
             <text x={g.xOf(t)} y={base + 22} text-anchor="middle" class="num" font-size="14">
-              {t > 0 ? `+${t}` : t}σ
+              {t > 0 ? `+${t}` : t === 0 ? '0' : `\u2212${-t}`}σ
             </text>
           </g>
         ))
       }
-      <text x={right} y={base + 44} text-anchor="end" font-size="13" class="hd-axis" letter-spacing="1.5">LOSS →</text>
-      <text x={left} y={base + 44} font-size="13" letter-spacing="1.5">← GAIN</text>
+      <text x={right} y={base + 46} text-anchor="end" font-size="13" letter-spacing="1.5">LOSS →</text>
+      <text x={left} y={base + 46} font-size="13" letter-spacing="1.5">← GAIN</text>
     </g>
 
     <!-- histogram -->
@@ -84,41 +98,37 @@ const ticks = [-2, 0, 2, 4, 6];
             y={base - b.h}
             width={b.w}
             height={b.h}
-            fill={b.tail ? 'var(--accent)' : 'var(--ink)'}
-            fill-opacity={b.tail ? 0.35 : 0.08}
+            fill={b.zone === 'right' ? 'var(--gold)' : 'var(--ink)'}
+            fill-opacity={b.zone === 'right' ? 0.45 : b.zone === 'left' ? 0.14 : 0.07}
             style={`--i:${b.i}`}
           />
         ))
       }
     </g>
 
-    <!-- tail area -->
+    <!-- tails -->
+    <path d={g.leftTail} fill="var(--ink)" fill-opacity="0.1" class="hd-tail"></path>
+    <path d={g.tail} fill="var(--gold)" fill-opacity="0.3" class="hd-tail"></path>
     <path d={g.tail} fill="url(#hd-hatch)" class="hd-tail"></path>
-    <path d={g.tail} fill="var(--accent)" fill-opacity="0.18" class="hd-tail"></path>
 
     <!-- density -->
-    <path d={g.line} fill="none" stroke="var(--ink)" stroke-width="1.6" class="hd-line" pathLength="1"></path>
+    <path d={g.line} fill="none" stroke="var(--ink)" stroke-width="1.8" class="hd-line" pathLength="1"></path>
 
     <!-- VaR 97.5 -->
     <g class="hd-mark">
-      <path d={`M${xVar} ${base} V${top + 30}`} stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"></path>
-      <text x={xVar - 6} y={top + 24} text-anchor="end" font-size="15" class="num" fill="var(--ink)">VaR 97.5%</text>
-    </g>
-    <!-- VaR 99 -->
-    <g class="hd-mark" style="--d:0.15s">
-      <path d={`M${xVar99} ${base} V${top + 76}`} stroke="var(--muted)" stroke-width="1" stroke-dasharray="1 3"></path>
-      <text x={xVar99 + 6} y={top + 72} font-size="14" class="num" fill="var(--muted)">VaR 99%</text>
+      <path d={`M${xVar} ${base} V${top + 70}`} stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"></path>
+      <text x={xVar - 6} y={top + 64} text-anchor="end" font-size="15" class="num" fill="var(--ink)">VaR 97.5%</text>
     </g>
     <!-- ES 97.5 -->
     <g class="hd-mark" style="--d:0.3s">
-      <path d={`M${xEs} ${base} V${top + 112}`} stroke="var(--accent)" stroke-width="1.6"></path>
-      <circle cx={xEs} cy={top + 112} r="3.2" fill="var(--accent)"></circle>
-      <text x={xEs + 8} y={top + 117} font-size="15" class="num" fill="var(--accent)" font-weight="500">ES 97.5%</text>
+      <path d={`M${xEs} ${base} V${top + 120}`} stroke="var(--accent)" stroke-width="1.6"></path>
+      <circle cx={xEs} cy={top + 120} r="3.4" fill="var(--accent)"></circle>
+      <text x={xEs + 8} y={top + 125} font-size="15" class="num" fill="var(--accent)" font-weight="500">ES 97.5%</text>
     </g>
   </svg>
   <figcaption id="hero-dist-cap" class="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[0.75rem] text-muted">
-    <span>Fig. 1: Illustrative loss distribution, 97.5% tail shaded.</span>
-    <span class="num">ES 97.5% ≈ VaR 99% only when tails are thin</span>
+    <span>Fig. 1: Illustrative one-day loss distribution, 2.5% tails shaded.</span>
+    <span class="num">Normal: ES 97.5% = {es975.toFixed(2)}σ ≈ VaR 99% = {q99.toFixed(2)}σ</span>
   </figcaption>
 </figure>
 

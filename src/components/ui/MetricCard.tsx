@@ -5,7 +5,7 @@ export type Tone = 'neutral' | 'accent' | 'red' | 'green' | 'amber';
 
 const toneClass: Record<Tone, string> = {
   neutral: 'border-rule',
-  accent: 'border-accent',
+  accent: 'border-gold',
   red: 'border-risk-red',
   green: 'border-risk-green',
   amber: 'border-risk-amber',

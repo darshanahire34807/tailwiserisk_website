@@ -27,13 +27,9 @@ const year = new Date().getFullYear();
       <div>
         <h2 class="label-caps mb-3">Contact</h2>
         <ul class="space-y-2">
-          {
-            LINKS.linkedin && (
-              <li>
-                <a class="text-ink-2 no-underline hover:text-ink hover:underline" href={LINKS.linkedin} rel="me noopener">LinkedIn</a>
-              </li>
-            )
-          }
+          <li>
+            <a class="text-ink-2 no-underline hover:text-ink hover:underline" href={LINKS.linkedinCompany} rel="noopener">LinkedIn</a>
+          </li>
           <li><a class="text-ink-2 no-underline hover:text-ink hover:underline break-all" href={`mailto:${LINKS.email}`}>{LINKS.email}</a></li>
           <li><a class="text-ink-2 no-underline hover:text-ink hover:underline" href="/contact/">Contact form</a></li>
         </ul>

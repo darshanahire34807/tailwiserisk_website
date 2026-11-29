@@ -1,0 +1,40 @@
+---
+/**
+ * Founder photo. Picked up automatically at build time once
+ * public/images/darshan.jpg exists; until then, shows the brand monogram.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Monogram from './Monogram.astro';
+import { PHOTO, SITE } from '../../config';
+interface Props {
+  size?: number;
+  loading?: 'lazy' | 'eager';
+}
+const { size = 96, loading = 'lazy' } = Astro.props;
+const hasPhoto = existsSync(join(process.cwd(), 'public', PHOTO.publicPath));
+---
+
+{
+  hasPhoto ? (
+    <img
+      src={PHOTO.publicPath}
+      width={size}
+      height={size}
+      alt={`Portrait of ${SITE.author}`}
+      loading={loading}
+      decoding="async"
+      class="block shrink-0 border border-rule object-cover"
+      style={`width:${size}px;height:${size}px`}
+    />
+  ) : (
+    <div
+      class="grid shrink-0 place-items-center border border-rule bg-paper-2 text-ink"
+      style={`width:${size}px;height:${size}px`}
+      role="img"
+      aria-label={`${SITE.author}: photo to follow`}
+    >
+      <Monogram size={Math.round(size * 0.55)} />
+    </div>
+  )
+}

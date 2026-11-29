@@ -1,48 +1,59 @@
 ---
 /**
- * Newsletter signup. Posts to the provider form URL in config.ts.
- * If none is configured, falls back to a mailto: subscription request (no JS).
+ * Signup for "The Tail" (Kit). Posts to the Kit form for the given source:
+ *   newsletter, book-waitlist → NEWSLETTER.newsletterFormUrl
+ *   checklist                 → NEWSLETTER.checklistFormUrl
+ * Each submission carries a hidden source field. If the URL is empty, falls back
+ * to a pre-filled mailto: request (no JS).
  */
-import { LINKS, NEWSLETTER } from '../../config';
+import { LINKS, NEWSLETTER, type SignupSource } from '../../config';
 interface Props {
   id?: string;
   headline?: string;
   body?: string;
-  /** Tag the signup source (sent as hidden field `source`) */
-  source?: string;
-  /** Override the action URL (e.g. resource gate) */
-  actionUrl?: string;
+  source?: SignupSource;
   submitLabel?: string;
-  tone?: 'plain' | 'inverse';
   compact?: boolean;
 }
 const {
   id = 'newsletter',
-  headline = 'One deep dive a month on market risk and CCR.',
-  body = 'No spam. Unsubscribe in one click.',
-  source = 'site',
-  actionUrl = NEWSLETTER.actionUrl,
+  headline = `${NEWSLETTER.name}: one deep dive a month on market risk and CCR. No spam.`,
+  body = 'Worked examples, regulatory detail and new tools, written for practitioners. Unsubscribe in one click.',
+  source = 'newsletter',
   submitLabel = 'Subscribe',
-  tone = 'plain',
   compact = false,
 } = Astro.props;
+
+const action = source === 'checklist' ? NEWSLETTER.checklistFormUrl : NEWSLETTER.newsletterFormUrl;
 const inputId = `${id}-email`;
-const mailto = `mailto:${LINKS.email}?subject=${encodeURIComponent('Subscribe: Tailwise Risk newsletter')}&body=${encodeURIComponent(
-  `Please add me to the Tailwise Risk newsletter (source: ${source}).\n\nEmail: `,
+const subjects: Record<SignupSource, string> = {
+  newsletter: `Subscribe: ${NEWSLETTER.name}`,
+  checklist: 'Request: VaR model validation checklist',
+  'book-waitlist': 'Book waitlist: Market Risk from the Inside',
+};
+const bodies: Record<SignupSource, string> = {
+  newsletter: `Please add me to ${NEWSLETTER.name}.`,
+  checklist: `Please send me the VaR model validation checklist. I'm happy to receive ${NEWSLETTER.name}.`,
+  'book-waitlist': 'Please tell me when the book launches.',
+};
+const mailto = `mailto:${LINKS.email}?subject=${encodeURIComponent(subjects[source])}&body=${encodeURIComponent(
+  `${bodies[source]}\n\nEmail:\n\n(source: ${source})`,
 )}`;
 ---
 
-<section id={id} aria-labelledby={`${id}-title`} class={`${tone === 'inverse' ? 'inverse' : ''} not-prose`}>
+<section id={id} aria-labelledby={`${id}-title`} class="not-prose scroll-mt-24">
   <div class={compact ? '' : 'grid gap-6 md:grid-cols-12 md:items-end'}>
     <div class={compact ? 'mb-4' : 'md:col-span-6'}>
-      <h2 id={`${id}-title`} class={`font-serif ${compact ? 'text-xl' : 'text-2xl md:text-[1.9rem]'} leading-tight`}>{headline}</h2>
+      <h2 id={`${id}-title`} class={`font-serif ${compact ? 'text-xl' : 'text-2xl md:text-[1.9rem]'} leading-tight`}>
+        {headline}
+      </h2>
       <p class="mt-2 text-[0.95rem] text-ink-2">{body}</p>
       <slot />
     </div>
     <div class={compact ? '' : 'md:col-span-6'}>
       {
-        actionUrl ? (
-          <form action={actionUrl} method="post" class="flex flex-col gap-2 sm:flex-row" target="_blank">
+        action ? (
+          <form action={action} method="post" class="flex flex-col gap-2 sm:flex-row" data-signup={source}>
             <div class="flex-1">
               <label for={inputId} class="sr-only">
                 Email address
@@ -58,10 +69,7 @@ const mailto = `mailto:${LINKS.email}?subject=${encodeURIComponent('Subscribe: T
                 class="field"
               />
             </div>
-            <input type="hidden" name="source" value={source} />
-            {Object.entries(NEWSLETTER.hiddenFields).map(([k, v]) => (
-              <input type="hidden" name={k} value={v} />
-            ))}
+            <input type="hidden" name={NEWSLETTER.sourceField} value={source} />
             <button type="submit" class="btn btn-accent justify-center">
               {submitLabel}
             </button>
@@ -76,7 +84,8 @@ const mailto = `mailto:${LINKS.email}?subject=${encodeURIComponent('Subscribe: T
         )
       }
       <p class="mt-2 text-[0.78rem] text-muted">
-        We store your email only to send the newsletter. See the <a class="link" href="/privacy/">privacy notice</a>.
+        Your email is used only for {source === 'checklist' ? `the checklist and ${NEWSLETTER.name}` : source === 'book-waitlist' ? `the launch email and ${NEWSLETTER.name}` : NEWSLETTER.name}. See the{' '}
+        <a class="link" href="/privacy/">privacy notice</a>.
       </p>
     </div>
   </div>

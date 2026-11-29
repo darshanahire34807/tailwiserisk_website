@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { densityPaths } from '../lib/curve';
-const g = densityPaths({ width: 480, height: 200, baseline: 170, top: 20, left: 10, right: 470, zMax: 6.2, tailFrom: 4.6, samples: 160 });
-const x99 = g.xOf(4.6);
+import { densityPaths, normalQuantile } from '../lib/curve';
+const q99 = normalQuantile(0.99);
+const g = densityPaths({ width: 480, height: 200, baseline: 170, top: 20, left: 10, right: 470, zMin: -3.6, zMax: 3.6, tailFrom: q99, leftTailTo: -q99, pdf: 'normal', samples: 160 });
+const x99 = g.xOf(q99);
 ---
 
 <BaseLayout title="Page not found" description="This page is in the tail." noindex>
@@ -21,7 +22,8 @@ const x99 = g.xOf(4.6);
     </div>
     <svg viewBox="0 0 480 210" class="h-auto w-full" role="img" aria-label="A loss distribution with the far right 1% tail highlighted and marked 'you are here'">
       <path d={g.area} fill="var(--ink)" fill-opacity="0.05"></path>
-      <path d={g.tail} fill="var(--accent)"></path>
+      <path d={g.leftTail} fill="var(--ink)" fill-opacity="0.1"></path>
+      <path d={g.tail} fill="var(--gold)"></path>
       <path d={g.line} fill="none" stroke="var(--ink)" stroke-width="1.6"></path>
       <path d="M4 170.5 H476" stroke="var(--ink)"></path>
       <path d={`M${x99} 170 V50`} stroke="var(--ink)" stroke-dasharray="3 3"></path>

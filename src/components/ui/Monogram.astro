@@ -1,6 +1,6 @@
 ---
 /**
- * Monogram: a loss distribution with its right tail shaded.
+ * Monogram: the book cover's normal curve, left tail in pale grey, right tail in gold.
  * Paths are computed at build time; no runtime JS.
  */
 import { densityPaths, MONOGRAM } from '../../lib/curve';
@@ -22,7 +22,8 @@ const g = densityPaths(MONOGRAM);
   aria-hidden={title ? undefined : 'true'}
   aria-label={title}
 >
-  <path d={g.tail} fill="var(--accent)"></path>
+  <path d={g.leftTail} fill="currentColor" fill-opacity="0.16"></path>
+  <path d={g.tail} fill="var(--gold)"></path>
   <path d={g.line} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"
   ></path>
   <path d="M2 25.5 H30" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>

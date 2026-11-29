@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PhotoPlaceholder from '../components/ui/PhotoPlaceholder.astro';
+import AuthorPhoto from '../components/ui/AuthorPhoto.astro';
 import { LINKS, SITE } from '../config';
 
-const creds = ['MSc Statistics', 'CQF', 'FRM'];
+const creds = ['MSc Statistics', 'CQF'];
 const personLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -11,7 +11,7 @@ const personLd = {
   jobTitle: 'Market risk quant',
   url: `${SITE.url}/about/`,
   worksFor: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-  ...(LINKS.linkedin ? { sameAs: [LINKS.linkedin] } : {}),
+  sameAs: [LINKS.linkedinPersonal],
 };
 ---
 
@@ -24,7 +24,7 @@ const personLd = {
     <p class="label-caps">About</p>
     <div class="mt-6 grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-3">
-        <PhotoPlaceholder size={168} />
+        <AuthorPhoto size={168} loading="eager" />
         <p class="mt-4 font-serif text-xl">{SITE.author}</p>
         <p class="text-[0.9rem] text-muted">Founder, Tailwise Risk</p>
       </div>
@@ -66,13 +66,9 @@ const personLd = {
           }
         </dl>
         <div class="mt-8 flex flex-wrap gap-3">
-          {
-            LINKS.linkedin && (
-              <a href={LINKS.linkedin} class="btn btn-primary" rel="me noopener">
-                LinkedIn profile
-              </a>
-            )
-          }
+          <a href={LINKS.linkedinPersonal} class="btn btn-primary" rel="me noopener">
+            LinkedIn profile
+          </a>
           <a href="/contact/" class="btn btn-ghost">Contact</a>
         </div>
       </div>

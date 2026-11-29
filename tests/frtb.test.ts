@@ -110,3 +110,12 @@ describe('formatting', () => {
     expect(fmtP(0.00001)).toBe('< 0.0001');
   });
 });
+
+import { normalES, normalQuantile } from '../src/lib/curve';
+describe('brand curve helpers', () => {
+  it('normal quantile and ES', () => {
+    expect(normalQuantile(0.975)).toBeCloseTo(1.959964, 6);
+    expect(normalQuantile(0.99)).toBeCloseTo(2.326348, 6);
+    expect(normalES(0.975)).toBeCloseTo(2.337803, 5);
+  });
+});

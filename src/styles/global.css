@@ -2,110 +2,124 @@
 
 /* ------------------------------------------------------------------ */
 /* Design tokens                                                        */
-/* Accent: muted teal. Amber is reserved for the yellow backtesting      */
-/* zone, so the brand colour never reads as a warning; teal sits         */
-/* comfortably between the semantic red and green without being either. */
+/* Brand: navy #1B2A4A and gold #C9A84C, matching the book cover.       */
+/* --gold is decorative only (rules, tail shading, underlines): it is   */
+/* 2.1:1 on paper, so it never carries text in light mode. --accent is  */
+/* the text-safe dark gold (5.3:1). Buttons are gold with navy text     */
+/* (6.2:1). The yellow backtesting zone is pushed towards orange so it  */
+/* stays distinct from the brand gold.                                  */
 /* ------------------------------------------------------------------ */
 :root {
   color-scheme: light;
   --paper: #f7f5f0;
   --paper-2: #efebe2;
   --paper-3: #e6e1d5;
-  --ink: #0b1b2b;
-  --ink-2: #33414f;
-  --muted: #5a6672;
-  --rule: #d9d5ca;
-  --rule-strong: #b1ada2;
-  --accent: #1d6b67;
-  --accent-strong: #134e4b;
-  --accent-soft: #dbe9e6;
-  --on-accent: #f7f5f0;
+  --ink: #1b2a4a;
+  --ink-2: #3b4763;
+  --muted: #5b6476;
+  --rule: #dad5c9;
+  --rule-strong: #b2ada1;
+  --gold: #c9a84c;
+  --gold-soft: #ecdcae;
+  --accent: #7d6318;
+  --accent-strong: #5e4a10;
+  --accent-soft: #f3ebd3;
+  --btn: #c9a84c;
+  --btn-hover: #b8963a;
+  --on-btn: #1b2a4a;
   --red: #b3261e;
   --red-soft: #f6dedb;
   --green: #2b6a44;
   --green-soft: #dcebdf;
-  --amber: #8a5800;
-  --amber-soft: #f4e6c8;
-  --grid: rgba(11, 27, 43, 0.045);
-  --focus: #1d6b67;
+  --amber: #9f4d00;
+  --amber-soft: #f8e3cf;
+  --grid: rgba(27, 42, 74, 0.045);
+  --focus: #7d6318;
 }
 
-/* Dark: a deliberate ink-blue palette, not an inversion. Paper becomes the text
-   colour (warm, not pure white) and every semantic colour is re-tuned for AA. */
+/* Dark: a deep navy built from the brand ink, not an inversion. Gold becomes
+   a usable text colour here (7:1+); semantic colours are re-tuned for AA. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #0c1722;
-    --paper-2: #111f2d;
-    --paper-3: #172839;
-    --ink: #ebe7dc;
-    --ink-2: #c6c3b9;
-    --muted: #97a2ac;
-    --rule: #223346;
-    --rule-strong: #3a5168;
-    --accent: #6cbcb4;
-    --accent-strong: #93d3cc;
-    --accent-soft: #14302f;
-    --on-accent: #0b1b2b;
+    --paper: #0f1a2e;
+    --paper-2: #15223a;
+    --paper-3: #1b2a4a;
+    --ink: #ece8de;
+    --ink-2: #c9c6bd;
+    --muted: #98a3b4;
+    --rule: #26365a;
+    --rule-strong: #3e5079;
+    --gold: #c9a84c;
+    --gold-soft: #4a3f1c;
+    --accent: #d4b65e;
+    --accent-strong: #e6cd85;
+    --accent-soft: #2b2716;
+    --btn: #c9a84c;
+    --btn-hover: #d9bc68;
+    --on-btn: #1b2a4a;
     --red: #f2877b;
     --red-soft: #3a1c1b;
     --green: #77c897;
     --green-soft: #15301f;
-    --amber: #e5b65a;
-    --amber-soft: #352a12;
-    --grid: rgba(235, 231, 220, 0.035);
-    --focus: #93d3cc;
+    --amber: #f0a04b;
+    --amber-soft: #3a2612;
+    --grid: rgba(236, 232, 222, 0.035);
+    --focus: #d4b65e;
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #0c1722;
-  --paper-2: #111f2d;
-  --paper-3: #172839;
-  --ink: #ebe7dc;
-  --ink-2: #c6c3b9;
-  --muted: #97a2ac;
-  --rule: #223346;
-  --rule-strong: #3a5168;
-  --accent: #6cbcb4;
-  --accent-strong: #93d3cc;
-  --accent-soft: #14302f;
-  --on-accent: #0b1b2b;
+  --paper: #0f1a2e;
+  --paper-2: #15223a;
+  --paper-3: #1b2a4a;
+  --ink: #ece8de;
+  --ink-2: #c9c6bd;
+  --muted: #98a3b4;
+  --rule: #26365a;
+  --rule-strong: #3e5079;
+  --gold: #c9a84c;
+  --gold-soft: #4a3f1c;
+  --accent: #d4b65e;
+  --accent-strong: #e6cd85;
+  --accent-soft: #2b2716;
+  --btn: #c9a84c;
+  --btn-hover: #d9bc68;
+  --on-btn: #1b2a4a;
   --red: #f2877b;
   --red-soft: #3a1c1b;
   --green: #77c897;
   --green-soft: #15301f;
-  --amber: #e5b65a;
-  --amber-soft: #352a12;
-  --grid: rgba(235, 231, 220, 0.035);
-  --focus: #93d3cc;
+  --amber: #f0a04b;
+  --amber-soft: #3a2612;
+  --grid: rgba(236, 232, 222, 0.035);
+  --focus: #d4b65e;
 }
 
-/* Inverse (ink) sections: dark palette in light mode, a raised navy in dark mode. */
+/* Inverse (navy) sections: brand navy in light mode, a raised navy in dark mode. */
 .inverse {
-  --paper: #0b1b2b;
-  --paper-2: #11253a;
-  --paper-3: #183049;
-  --ink: #f2efe7;
-  --ink-2: #cdd3d8;
-  --muted: #9fadb9;
-  --rule: #24384d;
-  --rule-strong: #3d5770;
-  --accent: #74c3bb;
-  --accent-strong: #9ad6cf;
-  --accent-soft: #143331;
-  --on-accent: #0b1b2b;
-  --focus: #9ad6cf;
-  --grid: rgba(242, 239, 231, 0.04);
+  --paper: #1b2a4a;
+  --paper-2: #223358;
+  --paper-3: #2a3d66;
+  --ink: #f4f1e8;
+  --ink-2: #d3d7df;
+  --muted: #a6b1c4;
+  --rule: #2f4170;
+  --rule-strong: #4a5d8a;
+  --accent: #d4b65e;
+  --accent-strong: #e6cd85;
+  --accent-soft: #2d3a52;
+  --focus: #d4b65e;
+  --grid: rgba(244, 241, 232, 0.04);
   background: var(--paper);
   color: var(--ink);
 }
 :root[data-theme='dark'] .inverse {
-  --paper: #13263a;
+  --paper: #1f3054;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .inverse {
-    --paper: #13263a;
+    --paper: #1f3054;
   }
 }
 
@@ -121,7 +135,8 @@
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
-  --color-on-accent: var(--on-accent);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
   --color-risk-red: var(--red);
   --color-risk-red-soft: var(--red-soft);
   --color-risk-green: var(--green);
@@ -177,8 +192,8 @@
     border-radius: 1px;
   }
   ::selection {
-    background: var(--accent);
-    color: var(--on-accent);
+    background: var(--gold-soft);
+    color: var(--ink);
   }
   code,
   kbd,
@@ -278,8 +293,8 @@
     color: var(--paper);
   }
   .btn-primary:hover {
-    background: var(--accent-strong);
-    border-color: var(--accent-strong);
+    background: var(--ink-2);
+    border-color: var(--ink-2);
     color: var(--paper);
   }
   .btn-ghost {
@@ -290,13 +305,14 @@
     background: var(--paper-2);
   }
   .btn-accent {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
+    background: var(--btn);
+    border-color: var(--btn);
+    color: var(--on-btn);
   }
   .btn-accent:hover {
-    background: var(--accent-strong);
-    border-color: var(--accent-strong);
+    background: var(--btn-hover);
+    border-color: var(--btn-hover);
+    color: var(--on-btn);
   }
 
   .field {
@@ -414,7 +430,7 @@
   left: -1.05em;
   top: 0.8em;
   width: 0.45em;
-  border-top: 1px solid var(--accent);
+  border-top: 1.5px solid var(--gold);
 }
 .prose ol {
   list-style: decimal;
@@ -428,7 +444,7 @@
   margin-top: 0.4em;
 }
 .prose blockquote {
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--gold);
   padding-left: 1.1em;
   color: var(--ink-2);
   font-style: italic;
@@ -448,6 +464,10 @@
   display: block;
   overflow-x: auto;
 }
+.prose td,
+.prose th {
+  overflow-wrap: anywhere;
+}
 .prose thead th {
   font-weight: 600;
   text-align: left;
@@ -460,12 +480,8 @@
 .prose tbody td {
   border-bottom: 1px solid var(--rule);
   padding: 0.5rem 0.75rem 0.5rem 0;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.prose tbody td:first-child {
-  font-family: var(--font-sans);
+  vertical-align: top;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .prose .katex-display {
   overflow-x: auto;

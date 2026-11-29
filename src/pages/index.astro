@@ -52,7 +52,7 @@ const orgLd = {
   email: LINKS.email,
   founder: { '@type': 'Person', name: SITE.author },
   knowsAbout: ['Market risk', 'FRTB', 'Counterparty credit risk', 'SA-CCR', 'CVA', 'Model validation', 'Value at risk'],
-  ...(LINKS.linkedin ? { sameAs: [LINKS.linkedin] } : {}),
+  sameAs: [LINKS.linkedinCompany],
 };
 const siteLd = {
   '@context': 'https://schema.org',
@@ -172,10 +172,6 @@ const siteLd = {
   <BookCTA />
 
   <div class="wrap py-16 md:py-20">
-    <NewsletterForm
-      headline="One deep dive a month on market risk and CCR. No spam."
-      body="Worked examples, regulatory detail and new tools, written for practitioners. Unsubscribe in one click."
-      source="home"
-    />
+    <NewsletterForm source="newsletter" />
   </div>
 </BaseLayout>

@@ -1,7 +1,78 @@
 ---
-title: 'Zero VaR exceptions in 250 days. Good model?'
-description: 'A clean backtest looks like a pass, but a correctly calibrated 99% VaR produces zero exceptions in a year only about 8% of the time. We look at what an overconservative model costs and how to test for it.'
-date: 2026-12-08
-tags: ['VaR/ES', 'Validation']
-status: coming-soon
+title: "Zero VaR exceptions in 250 days. Good model?"
+description: "A clean backtest passes the Basel traffic light and fails the Kupiec test. Why an over-conservative VaR model is still a broken one, and what to check before you celebrate."
+date: 2026-12-03
+tags: ["VaR/ES", "Validation"]
+status: published
 ---
+
+import Callout from '../../components/ui/Callout.astro';
+
+
+A 99% one-day VaR model with zero exceptions over a year is green on the Basel traffic light. The same record fails the Kupiec test at the 5% level. Both statements are true, and the second one is the one a validator should act on.
+
+## What a correct model should produce
+
+If the model is right, each day is a Bernoulli trial with a 1% chance of a breach. Over 250 days the breach count follows Binomial(250, 0.01). The mean is 2.5.
+
+The probability of seeing zero breaches from a correct model is 0.99<sup>250</sup> ≈ **8.1%**. That is not impossible, but it is unusual enough to need an explanation.
+
+## The traffic light only looks one way
+
+The Basel traffic light was built to catch models that **understate** risk:
+
+| Breaches (250 days, 99%) | Zone | Plus factor |
+| --- | --- | --- |
+| 0–4 | Green | 0.00 |
+| 5–9 | Yellow | 0.40 to 0.85 |
+| 10+ | Red | 1.00 |
+
+Zero breaches sits comfortably in green. From the supervisor's capital point of view that is fine: an over-conservative model holds more capital, not less.
+
+## Kupiec looks both ways
+
+The Kupiec proportion-of-failures test compares the likelihood of the observed breach rate with the likelihood under the model's stated rate *p*:
+
+$$
+\begin{aligned}
+LR_{POF} = &-2\ln\left[(1-p)^{n-x}p^{x}\right] \\
+&+ 2\ln\left[\left(1-\tfrac{x}{n}\right)^{n-x}\left(\tfrac{x}{n}\right)^{x}\right]
+\end{aligned}
+$$
+
+With x = 0 the second term is zero, so LR = −2 × 250 × ln(0.99) ≈ **5.03**. That exceeds the χ²(1) critical value of 3.84, with a p-value of about 0.025. The model is rejected.
+
+For comparison:
+
+| Breaches | LR<sub>POF</sub> | p-value | Kupiec at 5% |
+| --- | --- | --- | --- |
+| 0 | 5.03 | 0.025 | Reject |
+| 1 | 1.18 | 0.28 | Accept |
+| 2–5 | below 2.0 | above 0.16 | Accept |
+| 7 | 5.50 | 0.019 | Reject |
+
+A model with zero breaches and a model with seven fail the same test, from opposite sides.
+
+<Callout type="key" title="Try it">Try it yourself in the [VaR backtesting traffic light](/tools/var-backtesting/) tool. Set exceptions to 0 and watch the two verdicts disagree.</Callout>
+
+## Why "too safe" is still wrong
+
+An over-conservative VaR is not a free safety margin.
+
+- **Limits stop meaning anything.** If VaR is consistently twice the real tail, desks learn to ignore limit breaches, and the one that matters gets ignored too.
+- **Capital is misallocated.** Risk-based capital and limit allocation punish the desks with the most overstated VaR, not the riskiest ones.
+- **It hides the next problem.** A model that is wrong in a known direction today can be wrong in the other direction after the next recalibration, with no warning from the backtest.
+
+## Five things to check before you celebrate
+
+1. **Which P&L you backtested.** Actual P&L that includes fees, commissions or new-deal income will rarely breach. Backtest hypothetical P&L as well.
+2. **The lookback window.** A window that still contains a stress period inflates VaR long after markets have calmed.
+3. **Proxies and add-ons.** Conservative proxies or stacked add-ons can push VaR well beyond the realised tail.
+4. **Position and P&L timing.** If VaR is computed on end-of-day positions but the P&L reflects next-day hedging that cut the risk, VaR will look too high. Align the snapshot times of both.
+5. **Breach magnitude.** Compare VaR with realised P&L on every day, not just breach days. A ratio of realised loss to VaR that never goes above 0.5 tells you more than the count.
+
+## The power problem
+
+Kupiec at 250 observations has very little power. A model whose true breach rate is 0.5% (VaR set at roughly the 99.5% quantile) still produces zero breaches only about 29% of the time, so one year often cannot tell it apart from a correct model. Validators should look at multi-year windows, breach clustering (Christoffersen) and the full distribution of P&L/VaR ratios rather than the count alone.
+
+**The takeaway:** a backtest that is too clean is evidence, not reassurance. Green on the traffic light means the supervisor is satisfied about capital. It does not mean the model is right.

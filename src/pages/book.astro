@@ -4,62 +4,85 @@ import BookCover from '../components/ui/BookCover.astro';
 import SectionLabel from '../components/ui/SectionLabel.astro';
 import NewsletterForm from '../components/ui/NewsletterForm.astro';
 import AuthorBox from '../components/ui/AuthorBox.astro';
-import Formula from '../components/ui/Formula.astro';
 import { BOOK, LINKS, SITE } from '../config';
+import { BOOK_SAMPLES } from '../data/book-samples';
 
 const audience = [
-  ['Candidates', 'Preparing for market risk, counterparty risk, model validation or risk quant interviews at banks.'],
-  ['Career movers', 'Risk managers and developers moving into a quant seat who need the theory and the practice in one place.'],
-  ['Interviewers', 'Team leads running interviews who want a consistent, fair question bank with answers they can check against.'],
+  ['Junior quants', 'Entering the profession and preparing for their first market risk, CCR or validation interviews.'],
+  [
+    'Up to four years in',
+    'Professionals who can run the models but want to explain them clearly under pressure, in an interview or in front of a committee.',
+  ],
+];
+
+const boxes = [
+  ['What candidates get wrong', 'The mistakes that cost offers, so you can avoid them.'],
+  ['What the interviewer is really testing', 'The skill behind the question, so you answer the question that was meant.'],
+  ['Probe further', 'The likely follow-up questions, so the second round doesn’t catch you out.'],
 ];
 
 const bookLd = {
   '@context': 'https://schema.org',
   '@type': 'Book',
   name: BOOK.title,
-  author: { '@type': 'Person', name: SITE.author },
+  alternativeHeadline: BOOK.subtitle,
+  author: { '@type': 'Person', name: SITE.author, url: `${SITE.url}/about/` },
   publisher: { '@type': 'Organization', name: SITE.name },
+  bookFormat: 'https://schema.org/EBook',
+  bookEdition: BOOK.edition,
+  numberOfPages: BOOK.pages,
   inLanguage: 'en',
+  image: `${SITE.url}/og-default.png`,
   ...(LINKS.gumroadUrl ? { url: LINKS.gumroadUrl } : {}),
 };
 ---
 
 <BaseLayout
   title={BOOK.title}
-  description="Quant risk interview questions that are actually asked, with concise model answers: VaR and ES, backtesting, FRTB, CCR and CVA, statistics and coding."
+  description={`${BOOK.subtitle}. Real interview questions for market risk, CCR and model validation roles, with model answers. ${BOOK.pages} pages.`}
   jsonLd={bookLd}
 >
   <section class="grid-paper border-b border-rule">
-    <div class="wrap grid items-center gap-10 py-12 md:grid-cols-[auto_1fr] md:gap-16 md:py-16">
-      <div class="mx-auto w-[200px] shadow-[10px_12px_0_-2px_rgba(11,27,43,0.18)] md:w-[260px]">
-        <BookCover width={260} class="h-auto w-full" />
+    <div class="wrap grid items-start gap-10 py-12 md:grid-cols-[auto_1fr] md:gap-16 md:py-16">
+      <div class="mx-auto w-[220px] shadow-[10px_12px_0_-2px_rgba(27,42,74,0.16)] md:w-[280px]">
+        <BookCover width={280} class="w-full" loading="eager" fetchpriority="high" />
       </div>
       <div class="max-w-2xl">
-        <p class="label-caps">The book</p>
-        <h1 class="mt-3 font-serif text-4xl leading-[1.08] md:text-5xl">{BOOK.title}</h1>
+        <p class="label-caps !text-accent">The book</p>
+        <h1 class="mt-3 font-serif text-4xl leading-[1.06] md:text-[3.2rem]">{BOOK.title}</h1>
         <p class="mt-3 font-serif text-xl text-ink-2 italic">{BOOK.subtitle}</p>
         <p class="mt-5 text-[1.04rem] text-ink-2">
-          Collected from real interviews for market risk, CCR and validation roles. Each question comes with a model
-          answer at the depth an interviewer expects, the follow-up you are likely to get, and the mistakes that cost
-          candidates the offer.
+          Questions from real interviews for market risk, CCR, model validation and quant analytics roles at large banks.
+          Every answer is written intuition first, mathematics second and practical reality third.
         </p>
-        <div class="mt-7 flex flex-wrap items-center gap-3">
-          {
-            LINKS.gumroadUrl ? (
-              <a href={LINKS.gumroadUrl} class="btn btn-primary" rel="noopener">
-                Buy on Gumroad <span aria-hidden="true">→</span>
-              </a>
-            ) : (
-              <a href="#notify" class="btn btn-primary">
-                Get notified at launch
-              </a>
-            )
-          }
-          <a href="#samples" class="btn btn-ghost">Read sample questions</a>
+
+        <div class="mt-7 border border-rule-strong bg-paper p-5" aria-label="Get the book">
+          <dl class="num flex flex-wrap gap-x-5 gap-y-1 text-[0.82rem] text-ink-2">
+            <div class="flex gap-1.5"><dt class="sr-only">Edition</dt><dd>{BOOK.edition}</dd></div>
+            <div class="flex gap-1.5"><dt class="sr-only">Length</dt><dd>{BOOK.pages} pages</dd></div>
+            <div class="flex gap-1.5"><dt class="sr-only">Format</dt><dd>{BOOK.format}</dd></div>
+          </dl>
+          <div class="mt-4 border-t border-gold/60 pt-4">
+            {
+              LINKS.gumroadUrl ? (
+                <a href={LINKS.gumroadUrl} class="btn btn-accent" rel="noopener">
+                  Buy on Gumroad <span aria-hidden="true">→</span>
+                </a>
+              ) : (
+                <NewsletterForm
+                  id="notify"
+                  compact
+                  source="book-waitlist"
+                  submitLabel="Notify me"
+                  headline="Get notified at launch"
+                  body="One email when the book is out, then The Tail once a month. Unsubscribe any time."
+                />
+              )
+            }
+          </div>
+          <p class="mt-4 text-[0.78rem] text-muted">{BOOK.licence}</p>
         </div>
-        <p class="mt-3 text-[0.8rem] text-muted">
-          {LINKS.gumroadUrl ? 'Sold and delivered by Gumroad as a PDF.' : 'Launching soon as a PDF via Gumroad.'}
-        </p>
+        <p class="mt-3 text-[0.8rem] text-muted">{BOOK.disclaimer}</p>
       </div>
     </div>
   </section>
@@ -67,150 +90,126 @@ const bookLd = {
   <section class="wrap py-14" aria-labelledby="for-title">
     <SectionLabel index="01">Who it’s for</SectionLabel>
     <h2 id="for-title" class="sr-only">Who it’s for</h2>
-    <dl class="mt-6 grid gap-8 md:grid-cols-3">
+    <dl class="mt-6 grid gap-8 md:grid-cols-2">
       {
         audience.map(([t, d]) => (
           <div class="border-t border-ink pt-3">
             <dt class="font-serif text-xl">{t}</dt>
-            <dd class="mt-2 text-[0.95rem] text-ink-2">{d}</dd>
+            <dd class="mt-2 text-[0.97rem] text-ink-2">{d}</dd>
           </div>
         ))
       }
     </dl>
   </section>
 
-  <section class="wrap pb-14" aria-labelledby="inside-title">
-    <SectionLabel index="02">What’s inside</SectionLabel>
-    <h2 id="inside-title" class="sr-only">What’s inside</h2>
-    <!-- TODO: final chapter list in src/config.ts (BOOK.chapters) -->
-    <ol class="mt-6 grid border-t border-rule sm:grid-cols-2 lg:grid-cols-3">
+  <section class="wrap pb-14" aria-labelledby="diff-title">
+    <SectionLabel index="02">What makes it different</SectionLabel>
+    <h2 id="diff-title" class="mt-4 max-w-2xl font-serif text-3xl">Intuition first, mathematics second, practical reality third.</h2>
+    <p class="mt-3 max-w-2xl text-ink-2">
+      The questions come from the author’s own interviews for market risk, CCR, model validation and quant analytics
+      roles at large banks. After each major answer there are three boxes:
+    </p>
+    <ol class="mt-6 grid gap-px border border-rule bg-rule md:grid-cols-3">
       {
-        BOOK.chapters.map((c, i) => (
-          <li class="flex items-baseline gap-4 border-b border-rule py-4 sm:pr-6">
-            <span class="num text-sm text-accent">{String(i + 1).padStart(2, '0')}</span>
-            <span class="font-serif text-lg">{c}</span>
+        boxes.map(([t, d], i) => (
+          <li class="bg-paper p-5">
+            <p class="num text-sm text-accent">{String(i + 1).padStart(2, '0')}</p>
+            <p class="mt-2 font-serif text-lg leading-snug">{t}</p>
+            <p class="mt-1.5 text-[0.92rem] text-ink-2">{d}</p>
           </li>
         ))
       }
     </ol>
   </section>
 
-  <section id="samples" class="border-y border-rule bg-paper-2 scroll-mt-20" aria-labelledby="samples-title">
+  <section class="wrap pb-14" aria-labelledby="inside-title">
+    <SectionLabel index="03">What’s inside</SectionLabel>
+    <h2 id="inside-title" class="sr-only">Chapters</h2>
+    <ol class="mt-6 grid border-t border-rule sm:grid-cols-2 sm:gap-x-8">
+      {
+        BOOK.chapters.map((c, i) => (
+          <li class="flex items-baseline gap-4 border-b border-rule py-3.5">
+            <span class="num w-6 shrink-0 text-sm text-accent">{String(i + 1).padStart(2, '0')}</span>
+            <span class="font-serif text-[1.08rem] leading-snug">{c}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="samples" class="scroll-mt-20 border-y border-rule bg-paper-2" aria-labelledby="samples-title">
     <div class="wrap py-14">
-      <SectionLabel index="03">Sample questions</SectionLabel>
-      <h2 id="samples-title" class="mt-4 font-serif text-3xl md:text-4xl">Three from the book</h2>
-      <p class="mt-2 text-ink-2">Open each to see the model answer.</p>
+      <SectionLabel index="04">Sample questions</SectionLabel>
+      <h2 id="samples-title" class="mt-4 font-serif text-3xl md:text-4xl">Three excerpts from the book</h2>
+      <p class="mt-2 max-w-2xl text-ink-2">
+        Open each to read the answer. The excerpts show the intuition and two of the boxes; in the book, every major
+        answer also explains what the interviewer is really testing.
+      </p>
 
       <div class="mt-8 max-w-3xl divide-y divide-rule border-y border-rule bg-paper">
-        <details class="group">
-          <summary class="flex cursor-pointer list-none gap-4 p-5 [&::-webkit-details-marker]:hidden">
-            <span class="num pt-1 text-sm text-accent">Q1</span>
-            <span class="flex-1 font-serif text-xl leading-snug">Your 99% VaR had zero exceptions in 250 days. Is the model good?</span>
-            <span class="num text-lg text-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-          </summary>
-          <div class="space-y-3 px-5 pb-6 text-[0.97rem] leading-relaxed text-ink-2 sm:pl-14">
-            <p>
-              Not necessarily. The expected count is 2.5. A correctly calibrated model produces zero exceptions with
-              probability 0.99<sup>250</sup> ≈ 8.1%: unusual, not impossible. The Kupiec test gives LR = 5.03 and p ≈ 0.025,
-              so at 5% you reject, but on the conservative side.
-            </p>
-            <p>
-              Zero is in the Basel green zone, so there is no capital penalty. That is why it is easy to miss. An
-              overconservative model overstates capital and limits, and it usually points to a mis-specification:
-              a look-back window dominated by a stress period, conservative proxies, double-counted risk factors, or a
-              P&amp;L series that does not match the VaR’s scope.
-            </p>
-            <p>
-              <strong class="text-ink">What I would do:</strong> check that hypothetical P&amp;L, not actual P&amp;L with
-              fees and intraday trading, is used; look at the ratio of VaR to realised losses over time; backtest at 95%
-              and 97.5%, where the tests have more power; and test the whole forecast distribution, for example with
-              probability integral transforms.
-            </p>
-          </div>
-        </details>
-
-        <details class="group">
-          <summary class="flex cursor-pointer list-none gap-4 p-5 [&::-webkit-details-marker]:hidden">
-            <span class="num pt-1 text-sm text-accent">Q2</span>
-            <span class="flex-1 font-serif text-xl leading-snug">Why is PFE not just EE plus a few standard deviations?</span>
-            <span class="num text-lg text-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-          </summary>
-          <div class="space-y-3 px-5 pb-6 text-[0.97rem] leading-relaxed text-ink-2 sm:pl-14">
-            <p>
-              EE is the mean and PFE a high quantile of the same distribution: positive exposure,
-              <Formula display={false} tex={String.raw`E_t = \max(V_t, 0)`} />. "Mean plus k standard deviations" is
-              only a quantile for a normal distribution, and exposure is not normal. It has a point mass at zero, and it
-              is skewed.
-            </p>
-            <p>
-              Even if the netting-set value <Formula display={false} tex="V_t" /> were normal with mean 0 and volatility σ,
-              EE = 0.40σ and the standard deviation of exposure is 0.58σ, so EE + 1.96 sd = 1.54σ. The true 97.5% PFE is
-              1.96σ, because the quantile of <Formula display={false} tex={String.raw`\max(V,0)`} /> is the quantile of
-              <Formula display={false} tex="V" /> floored at zero. The shortcut understates by about a fifth.
-            </p>
-            <p>
-              In practice the gap is larger and changes shape over time: option payoffs, collateral thresholds and the
-              margin period of risk, cash flows that step exposure down, and notional exchanges on cross-currency swaps.
-              PFE has to be read off the simulated distribution at each date.
-            </p>
-          </div>
-        </details>
-
-        <details class="group">
-          <summary class="flex cursor-pointer list-none gap-4 p-5 [&::-webkit-details-marker]:hidden">
-            <span class="num pt-1 text-sm text-accent">Q3</span>
-            <span class="flex-1 font-serif text-xl leading-snug">Your correlation matrix isn’t positive semi-definite. What breaks, and how do you fix it?</span>
-            <span class="num text-lg text-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-          </summary>
-          <div class="space-y-3 px-5 pb-6 text-[0.97rem] leading-relaxed text-ink-2 sm:pl-14">
-            <p>
-              <strong class="text-ink">What breaks:</strong> the Cholesky factorisation fails, so you cannot simulate
-              correlated shocks for Monte Carlo VaR or exposure. Some portfolios get a negative variance
-              <Formula display={false} tex={String.raw`w^\top \Sigma w < 0`} />, so parametric VaR takes the square root of
-              a negative number. Optimisers and hedge calculations become unbounded.
-            </p>
-            <p>
-              <strong class="text-ink">Why it happens:</strong> pairwise estimation on different or asynchronous windows,
-              missing data, manual overrides and stress adjustments, or more risk factors than observations. The last
-              gives a singular matrix: semi-definite, but Cholesky still fails without pivoting.
-            </p>
-            <p>
-              <strong class="text-ink">Fixes:</strong> find the nearest correlation matrix, for example with Higham’s
-              alternating projections, weighted to protect the entries you trust; or clip negative eigenvalues to a small
-              positive value, rebuild the matrix and rescale it to a unit diagonal; or shrink it towards a structured
-              target such as Ledoit–Wolf. Better still, fix the cause: use a common synchronous window, or a factor model.
-              Always report how large the adjustment was, so validation can judge it.
-            </p>
-          </div>
-        </details>
+        {
+          BOOK_SAMPLES.map((q) => (
+            <details class="group">
+              <summary class="flex cursor-pointer list-none gap-4 p-5 [&::-webkit-details-marker]:hidden">
+                <span class="num w-10 shrink-0 pt-1 text-sm text-accent">§{q.section}</span>
+                <span class="flex-1 font-serif text-xl leading-snug">{q.title}</span>
+                <span class="num text-lg text-muted transition-transform group-open:rotate-45" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <div class="space-y-5 px-5 pb-6 text-[0.97rem] leading-relaxed text-ink-2 sm:pl-19">
+                <div>
+                  <p class="label-caps !text-[0.68rem]">The intuition</p>
+                  <p class="mt-1.5">{q.intuition}</p>
+                </div>
+                <div class="border-l-2 border-risk-red/70 bg-paper-2 px-4 py-3">
+                  <p class="label-caps !text-[0.68rem] !text-ink">What candidates get wrong</p>
+                  <ul class="mt-2 list-disc space-y-1.5 pl-5 marker:text-muted">
+                    {q.wrong.map((w) => (
+                      <li>{w}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="border-l-2 border-gold bg-paper-2 px-4 py-3">
+                  <p class="label-caps !text-[0.68rem] !text-ink">Probe further: likely follow-up questions</p>
+                  <ul class="mt-2 list-disc space-y-1.5 pl-5 marker:text-muted">
+                    {q.probe.map((w) => (
+                      <li>{w}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </details>
+          ))
+        }
       </div>
     </div>
   </section>
 
   <section class="wrap py-14" aria-label="About the author">
-    <SectionLabel index="04">Author</SectionLabel>
+    <SectionLabel index="05">Author</SectionLabel>
     <div class="mt-6 max-w-3xl">
       <AuthorBox />
     </div>
   </section>
 
-  <div class="wrap"><div class="border-t border-rule pt-12">
-    {
-      LINKS.gumroadUrl ? (
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p class="font-serif text-2xl">{BOOK.title}</p>
-          <a href={LINKS.gumroadUrl} class="btn btn-primary" rel="noopener">
+  <div class="wrap">
+    <div class="flex flex-col gap-4 border-t border-rule pt-10 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="font-serif text-2xl">{BOOK.title}</p>
+        <p class="mt-1 text-[0.8rem] text-muted">{BOOK.disclaimer}</p>
+      </div>
+      {
+        LINKS.gumroadUrl ? (
+          <a href={LINKS.gumroadUrl} class="btn btn-primary shrink-0" rel="noopener">
             Buy on Gumroad <span aria-hidden="true">→</span>
           </a>
-        </div>
-      ) : (
-        <NewsletterForm
-          id="notify"
-          headline="Get notified when the book launches."
-          body="One email at launch, then the monthly newsletter. Unsubscribe any time."
-          source="book"
-        />
-      )
-    }
-  </div></div>
+        ) : (
+          <a href="#notify" class="btn btn-primary shrink-0">
+            Get notified at launch
+          </a>
+        )
+      }
+    </div>
+  </div>
 </BaseLayout>
