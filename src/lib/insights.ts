@@ -1,12 +1,28 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { isLive, showScheduled } from './schedule';
 
 export type Insight = CollectionEntry<'insights'>;
 
 export const isPublished = (e: Insight) => e.data.status === 'published';
 
-/** All non-draft insights: published newest first, then forthcoming pieces by date. */
+/** True for an article whose date has not been reached yet (only ever visible in dev). */
+export const isScheduled = (e: Insight) => !isLive(e.data.date);
+
+/**
+ * All non-draft insights whose date has been reached: published newest first, then
+ * coming-soon pieces by date. Future-dated articles are excluded from production
+ * builds (and therefore from every page, tag page, RSS item and sitemap entry);
+ * in dev they are included so they can be reviewed.
+ */
 export async function getInsights(): Promise<Insight[]> {
-  const all = await getCollection('insights', ({ data }) => !data.draft);
+  const includeScheduled = showScheduled({
+    DEV: import.meta.env.DEV,
+    HIDE_SCHEDULED: import.meta.env.HIDE_SCHEDULED ?? process.env.HIDE_SCHEDULED,
+  });
+  const all = await getCollection(
+    'insights',
+    ({ data }) => !data.draft && (includeScheduled || isLive(data.date)),
+  );
   const byDate = (a: Insight, b: Insight) => b.data.date.valueOf() - a.data.date.valueOf();
   return [...all.filter(isPublished).sort(byDate), ...all.filter((e) => !isPublished(e)).sort((a, b) => -byDate(a, b))];
 }

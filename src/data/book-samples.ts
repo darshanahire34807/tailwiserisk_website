@@ -7,6 +7,8 @@ export interface BookSample {
   title: string;
   intuition: string;
   wrong: string[];
+  /** "What the interviewer is really testing" */
+  testing: string;
   probe: string[];
 }
 
@@ -21,6 +23,8 @@ export const BOOK_SAMPLES: BookSample[] = [
       'Candidates forget which distribution the breach count follows (Binomial) and which the test statistic follows (χ² with 1 degree of freedom). Both were asked directly in interviews.',
       'Nobody mentions power. With 2.5 expected breaches a year, one year of data can barely distinguish a 1% model from a 2% model, so validators use multi-year windows and supplementary diagnostics.',
     ],
+    testing:
+      "Backtesting questions test the validator's mindset: a model is a hypothesis, and evidence can reject it. If you can quote the statistic, its distribution, its low power at small samples, and the independence extension, you demonstrate you have actually run these tests and defended the results in a validation report.",
     probe: [
       "Why χ²(1)? Where does the likelihood ratio's asymptotic distribution come from?",
       'Breaches cluster in one week but the annual count is fine. Which test catches this, and how does it work?',
@@ -37,6 +41,8 @@ export const BOOK_SAMPLES: BookSample[] = [
       'Forgetting vega: SA-CVA includes the volatility (vega) risk of CVA, which BA-CVA ignores entirely.',
       'Claiming banks can model CVA capital internally. IMA-CVA is gone; knowing that is current-regime literacy.',
     ],
+    testing:
+      "Regime-navigation knowledge: which banks compute what, and why. The interviewer (this appeared in a real CCR round as \"explain the difference between Reg CVA and SA-CVA\") is testing whether you can place your own bank's practice within the regulatory menu and articulate the build-vs-capital trade-off.",
     probe: [
       'Why does SA-CVA recognise market hedges while BA-CVA barely does?',
       'What infrastructure does SA-CVA approval actually require? Where do banks fail?',
@@ -53,6 +59,8 @@ export const BOOK_SAMPLES: BookSample[] = [
       'One-direction shocks: an exposure whose sign is ambiguous must be stressed both ways.',
       'Treating scenario calibration as free-form stress testing. It has a quantitative target (ES 97.5%-equivalent over the liquidity horizon) and an evidence burden.',
     ],
+    testing:
+      "This tests whether you can operate under data poverty with regulatory discipline — the defining NMRF skill. Interviewers listen for the calibration target, the both-directions care, and the aggregation formula's structure.",
     probe: [
       'Write the NMRF aggregation formula and explain the ρ = 0.6 blend.',
       'Calibrate a stress shock for an exotic vol parameter with 20 sparse quotes. Walk me through it.',

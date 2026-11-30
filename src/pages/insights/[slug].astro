@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ui/ArticleCard.astro';
 import NewsletterForm from '../../components/ui/NewsletterForm.astro';
 import SectionLabel from '../../components/ui/SectionLabel.astro';
-import { fmtDate, getInsights, isoDate, readingTime, related, type Insight } from '../../lib/insights';
+import { fmtDate, getInsights, isScheduled, isoDate, readingTime, related, type Insight } from '../../lib/insights';
 import { SITE, tagSlug } from '../../config';
 
 export async function getStaticPaths() {
@@ -20,6 +20,7 @@ interface Props {
 const { entry, all } = Astro.props;
 const { title, description, date, updated, tags, status, ogImage } = entry.data;
 const soon = status === 'coming-soon';
+const scheduled = isScheduled(entry); // only reachable in dev
 const { Content, headings } = await render(entry);
 const toc = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label');
 const minutes = readingTime(entry.body);
@@ -54,6 +55,14 @@ const articleLd = {
   tags={tags}
 >
   <article class="wrap pt-10 md:pt-14">
+    {
+      scheduled && (
+        <p class="mb-6 max-w-3xl border-l-2 border-risk-amber bg-risk-amber-soft/50 px-4 py-2 text-[0.88rem]" role="note">
+          <strong>Scheduled:</strong> publishes on {fmtDate(date)}. Visible here because this is the dev server; production
+          builds exclude it until that date.
+        </p>
+      )
+    }
     <header class="max-w-3xl">
       <nav aria-label="Breadcrumb" class="text-[0.85rem] text-muted">
         <a href="/insights/" class="hover:text-ink">Insights</a>

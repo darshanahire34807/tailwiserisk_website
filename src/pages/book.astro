@@ -141,10 +141,7 @@ const bookLd = {
     <div class="wrap py-14">
       <SectionLabel index="04">Sample questions</SectionLabel>
       <h2 id="samples-title" class="mt-4 font-serif text-3xl md:text-4xl">Three excerpts from the book</h2>
-      <p class="mt-2 max-w-2xl text-ink-2">
-        Open each to read the answer. The excerpts show the intuition and two of the boxes; in the book, every major
-        answer also explains what the interviewer is really testing.
-      </p>
+      <p class="mt-2 max-w-2xl text-ink-2">Open each to read the answer.</p>
 
       <div class="mt-8 max-w-3xl divide-y divide-rule border-y border-rule bg-paper">
         {
@@ -169,6 +166,10 @@ const bookLd = {
                       <li>{w}</li>
                     ))}
                   </ul>
+                </div>
+                <div class="border-l-2 border-ink bg-paper-2 px-4 py-3">
+                  <p class="label-caps !text-[0.68rem] !text-ink">What the interviewer is really testing</p>
+                  <p class="mt-2">{q.testing}</p>
                 </div>
                 <div class="border-l-2 border-gold bg-paper-2 px-4 py-3">
                   <p class="label-caps !text-[0.68rem] !text-ink">Probe further: likely follow-up questions</p>

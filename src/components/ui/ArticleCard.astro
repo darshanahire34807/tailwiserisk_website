@@ -1,6 +1,6 @@
 ---
 import type { Insight } from '../../lib/insights';
-import { fmtDate, isoDate, readingTime } from '../../lib/insights';
+import { fmtDate, isScheduled, isoDate, readingTime } from '../../lib/insights';
 import { tagSlug } from '../../config';
 interface Props {
   entry: Insight;
@@ -10,6 +10,7 @@ interface Props {
 const { entry, headingLevel = 'h3', size = 'md' } = Astro.props;
 const { title, description, date, tags, status } = entry.data;
 const soon = status === 'coming-soon';
+const scheduled = isScheduled(entry); // only reachable in dev
 const H = headingLevel;
 const href = `/insights/${entry.id}/`;
 ---
@@ -24,6 +25,7 @@ const href = `/insights/${entry.id}/`;
           <time datetime={isoDate(date)} class="num tracking-normal">{fmtDate(date)}</time>
           <span aria-hidden="true">·</span>
           <span class="num tracking-normal">{readingTime(entry.body)} min read</span>
+          {scheduled && <span class="badge !text-[0.6rem] text-risk-amber">Scheduled · dev only</span>}
         </>
       )
     }

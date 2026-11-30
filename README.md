@@ -127,6 +127,25 @@ This writes `public/favicon.svg`, `favicon.ico`, the PNG icons and `og-default.p
 
 The canonical host is `https://tailwiserisk.com`, set as `site` in `astro.config.mjs` and `SITE.url` in `src/config.ts`.
 
+## Scheduled publishing
+
+An article goes live on the date in its frontmatter: dates are calendar days, read as 00:00 UTC. Production builds leave out every article dated in the future, so it has no page and no entry on the index, tag pages, RSS feed or sitemap. The rule lives in `src/lib/schedule.ts` and is tested in `tests/schedule.test.ts`.
+
+A daily rebuild at **03:00 UTC** picks up articles whose date has arrived. A GitHub Actions cron (`.github/workflows/scheduled-rebuild.yml`) calls a Cloudflare Pages deploy hook, and Cloudflare runs the build.
+
+**One-time setup:**
+
+1. In Cloudflare, open **Workers & Pages → your project → Settings → Builds → Deploy hooks**, add a hook (name `daily-rebuild`, branch `main` or your production branch), and copy its URL.
+2. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `CLOUDFLARE_PAGES_DEPLOY_HOOK` and paste the URL. Treat it like a password: anyone with the URL can trigger builds.
+3. Test it under **Actions → Scheduled rebuild → Run workflow**. A new deployment should appear in Cloudflare within a minute.
+
+**Notes:**
+
+- GitHub can start scheduled runs a few minutes late, so an article dated, say, 3 Dec appears shortly after 03:00 UTC that day.
+- GitHub disables scheduled workflows in a public repository after 60 days with no commits. Re-enable it from the Actions tab if that happens.
+- In `npm run dev`, scheduled articles are shown with a "Scheduled · dev only" label so you can review them. Run `HIDE_SCHEDULED=1 npm run dev` to see exactly what production shows today.
+- To publish early, change the date and push.
+
 ## Analytics and cookies
 
 Analytics are off by default. To turn on Plausible, set `ANALYTICS.PLAUSIBLE_DOMAIN = 'tailwiserisk.com'` in `src/config.ts`. Plausible is cookieless, so no banner is needed. `CookieBanner.astro` is built but disabled (`cookieBannerEnabled: false`); enable it only if you add tools that set cookies, and update `/privacy` at the same time.
