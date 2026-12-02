@@ -1,7 +1,7 @@
 ---
 import ArticleCard from './ArticleCard.astro';
 import NewsletterForm from './NewsletterForm.astro';
-import type { Insight } from '../../lib/insights';
+import { getInsights, tagCounts, type Insight } from '../../lib/insights';
 import { TAGS, tagSlug } from '../../config';
 interface Props {
   entries: Insight[];
@@ -9,6 +9,9 @@ interface Props {
 }
 const { entries, activeTag } = Astro.props;
 const [first, ...rest] = entries;
+// Only tags with at least one article appear in the filter bar.
+const counts = tagCounts(await getInsights());
+const visibleTags = TAGS.filter((t) => counts.has(t));
 ---
 
 <div class="wrap pt-12 md:pt-16">
@@ -26,7 +29,7 @@ const [first, ...rest] = entries;
       <li class="label-caps mr-2 !text-[0.66rem]">Filter</li>
       <li><a class="tag" href="/insights/" aria-current={!activeTag ? 'page' : undefined}>All</a></li>
       {
-        TAGS.map((t) => (
+        visibleTags.map((t) => (
           <li>
             <a class="tag" href={`/insights/tags/${tagSlug(t)}/`} aria-current={activeTag === t ? 'page' : undefined}>
               {t}

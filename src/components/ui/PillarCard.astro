@@ -1,0 +1,106 @@
+---
+/**
+ * One capability pillar. `variant="card"` for Home (subset of bullets, links),
+ * `variant="section"` for /expertise (full capabilities, typical questions).
+ */
+import type { Pillar } from '../../data/pillars';
+import { FLAGS, tagSlug } from '../../config';
+
+interface Props {
+  pillar: Pillar;
+  index: number;
+  /** Tags that currently have at least one live article. */
+  liveTags: Set<string>;
+  variant?: 'card' | 'section';
+}
+const { pillar, index, liveTags, variant = 'card' } = Astro.props;
+const n = String(index + 1).padStart(2, '0');
+const hasTag = liveTags.has(pillar.tag);
+const insightsHref = hasTag ? `/insights/tags/${tagSlug(pillar.tag)}/` : '/insights/';
+const insightsLabel = hasTag ? `${pillar.tag} insights` : 'All insights';
+const titleId = `pillar-${pillar.id}-title`;
+---
+
+{
+  variant === 'card' ? (
+    <article class="group relative flex flex-col bg-paper p-6 md:p-7" aria-labelledby={titleId}>
+      <p class="num text-sm text-accent">{n}</p>
+      <h3 id={titleId} class="mt-3 font-serif text-[1.45rem] leading-snug">
+        <a href={`/expertise/#${pillar.id}`} class="no-underline hover:text-accent">
+          {pillar.title}
+        </a>
+      </h3>
+      <p class="mt-3 text-[0.95rem] text-ink-2">{pillar.summary}</p>
+      <ul class="mt-5 space-y-1.5 border-t border-rule pt-4 text-[0.9rem] text-ink-2">
+        {pillar.homeBullets.map((b) => (
+          <li class="flex gap-2.5">
+            <span aria-hidden="true" class="mt-[0.7em] h-px w-2.5 shrink-0 bg-gold" />
+            <span>{b}</span>
+          </li>
+        ))}
+      </ul>
+      {FLAGS.servicesEnabled && (
+        <p class="mt-4 text-[0.85rem] text-ink-2">
+          <span class="label-caps !text-[0.64rem]">Engagement types</span> {pillar.engagement}
+        </p>
+      )}
+      <p class="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-5 text-[0.88rem]">
+        <a class="link" href={insightsHref}>
+          {insightsLabel}
+        </a>
+        <a class="link" href={pillar.tool.href}>
+          {pillar.tool.label}
+        </a>
+      </p>
+    </article>
+  ) : (
+    <section id={pillar.id} class="scroll-mt-24 border-t border-ink pt-8" aria-labelledby={titleId}>
+      <div class="grid gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <p class="num text-sm text-accent">{n}</p>
+          <h2 id={titleId} class="mt-2 font-serif text-3xl leading-tight">
+            {pillar.title}
+          </h2>
+          <p class="mt-3 text-[1.02rem] text-ink-2">{pillar.summary}</p>
+          {FLAGS.servicesEnabled && (
+            <p class="mt-4 border-l-2 border-gold pl-3 text-[0.92rem] text-ink-2">
+              <span class="label-caps block !text-[0.64rem]">Engagement types</span>
+              {pillar.engagement}
+            </p>
+          )}
+          <p class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-[0.92rem]">
+            <a class="link" href={insightsHref}>
+              {insightsLabel}
+            </a>
+            <a class="link" href={pillar.tool.href}>
+              {pillar.tool.label}
+            </a>
+          </p>
+        </div>
+        <div class="grid gap-8 sm:grid-cols-2 lg:col-span-7">
+          <div>
+            <h3 class="label-caps">Capabilities</h3>
+            <ul class="mt-3 space-y-2 text-[0.95rem] text-ink-2">
+              {pillar.capabilities.map((c) => (
+                <li class="flex gap-2.5 border-b border-rule pb-2">
+                  <span aria-hidden="true" class="mt-[0.75em] h-px w-2.5 shrink-0 bg-gold" />
+                  <span>{c}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 class="label-caps">Typical questions we help answer</h3>
+            <ul class="mt-3 space-y-3">
+              {pillar.questions.map((q) => (
+                <li class="border-l-2 border-rule-strong bg-paper-2 px-4 py-3 font-serif text-[1.05rem] leading-snug">
+                  {q}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

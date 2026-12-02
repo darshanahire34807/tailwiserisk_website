@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import InsightsIndex from '../../../components/ui/InsightsIndex.astro';
-import { getInsights } from '../../../lib/insights';
+import { getInsights, tagCounts } from '../../../lib/insights';
 import { TAGS, tagSlug } from '../../../config';
 
+// Pages only for tags that have at least one article; empty tags get no page.
 export async function getStaticPaths() {
-  return TAGS.map((t) => ({ params: { tag: tagSlug(t) }, props: { tag: t } }));
+  const counts = tagCounts(await getInsights());
+  return TAGS.filter((t) => counts.has(t)).map((t) => ({ params: { tag: tagSlug(t) }, props: { tag: t } }));
 }
 const { tag } = Astro.props;
 const entries = (await getInsights()).filter((e) => (e.data.tags as string[]).includes(tag));

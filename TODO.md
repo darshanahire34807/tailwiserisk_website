@@ -1,5 +1,7 @@
 # Still open
 
+- [ ] **Services launch date**: when confirmed, set `FLAGS.servicesEnabled = true` in `src/config.ts`. See README → Services flag.
+
 - [ ] **Gumroad URL**: set `LINKS.gumroadUrl` in `src/config.ts`. Until then, the book buttons show "Get notified at launch", which goes to the waitlist form (Kit, `source: book-waitlist`).
 - [ ] **Photo**: save a square JPG at `public/images/darshan.jpg` (at least 400×400). It is picked up automatically on the next build; until then the brand monogram is shown.
 - [ ] **Kit form URLs and Formspree endpoint**:

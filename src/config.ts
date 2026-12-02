@@ -6,9 +6,22 @@
 export const SITE = {
   name: 'Tailwise Risk',
   url: 'https://tailwiserisk.com',
-  tagline: 'Market risk, CCR and regulatory models for banks without a big quant team.',
+  /** Short tagline: footer and short descriptions. */
+  tagline: 'Quantitative risk, done properly.',
+  /** The one-liner: hero, meta description, OG and JSON-LD `description`. */
   description:
-    'Practitioner-grade analysis of FRTB, SA-CCR, CVA and model validation, written for regional and mid-sized banks worldwide.',
+    'Independent quantitative risk expertise in market risk, counterparty credit risk and regulatory capital.',
+  hero: {
+    headline: 'Market risk, counterparty risk and regulatory capital. Modelled, validated and explained.',
+    subline: 'Analytics, independent model validation and advisory for banks and financial institutions.',
+  },
+  /** Credibility row under the hero. */
+  credentials: [
+    { value: '8+', label: 'years in quantitative finance' },
+    { value: '6', label: 'years in market risk' },
+    { value: 'MSc', label: 'Statistics' },
+    { value: 'CQF', label: 'Certificate in Quantitative Finance' },
+  ],
   author: 'Darshan Ahire',
   locale: 'en_GB',
   /** Default OG image, relative to /public */
@@ -20,6 +33,8 @@ export const LINKS = {
   linkedinPersonal: 'https://www.linkedin.com/in/darshan-ahire-cqf-b34526ba/',
   /** Company LinkedIn: used in the site footer and Organization JSON-LD. */
   linkedinCompany: 'https://www.linkedin.com/company/tailwiserisk/',
+  /** CTA text wherever the company LinkedIn is promoted. */
+  linkedinCta: 'Follow Tailwise Risk for market risk, CCR and regulatory capital.',
   email: 'darshan@tailwiserisk.com',
   /** TODO: Gumroad product URL for the book. Empty = "Get notified at launch" (book waitlist form). */
   gumroadUrl: '',
@@ -38,6 +53,8 @@ export const PHOTO = {
  */
 export const NEWSLETTER = {
   name: 'The Tail',
+  /** Standard signup headline. */
+  headline: 'The Tail: one deep dive a month on market risk, counterparty risk and regulatory capital.',
   /** TODO: Kit form "Site – newsletter" action URL. Also used for the book waitlist. */
   newsletterFormUrl: '',
   /** TODO: Kit form "Site – VaR checklist" action URL (sends the incentive email with the PDF). */
@@ -103,15 +120,34 @@ export const RESOURCES = {
   },
 };
 
+/**
+ * Commercial language gate.
+ * false (default): /expertise reads as expertise, not an offer. Nav says "Expertise",
+ *   no engagement types, no "Discuss a project" on Contact.
+ * true: nav says "Services", each pillar shows its engagement types, Contact adds
+ *   "Discuss a project".
+ * Flip to true only once the launch date is confirmed. A build can also be forced
+ * either way with SERVICES_ENABLED=1 or SERVICES_ENABLED=0 (used by the tests).
+ */
+export const FLAGS: { servicesEnabled: boolean } = {
+  servicesEnabled: false,
+};
+
+// Build-time override for tests and previews: SERVICES_ENABLED=1 or SERVICES_ENABLED=0.
+const servicesOverride = typeof process !== 'undefined' ? process.env.SERVICES_ENABLED : undefined;
+if (servicesOverride === '1') FLAGS.servicesEnabled = true;
+if (servicesOverride === '0') FLAGS.servicesEnabled = false;
+
 export const NAV = [
   { href: '/insights/', label: 'Insights' },
+  { href: '/expertise/', label: FLAGS.servicesEnabled ? 'Services' : 'Expertise' },
   { href: '/tools/', label: 'Tools' },
   { href: '/book/', label: 'Book' },
   { href: '/resources/', label: 'Resources' },
   { href: '/about/', label: 'About' },
-] as const;
+];
 
-export const TAGS = ['FRTB', 'CCR', 'CVA', 'VaR/ES', 'Validation', 'Careers'] as const;
+export const TAGS = ['FRTB', 'CCR', 'CVA', 'VaR/ES', 'Validation', 'Model Risk', 'Advisory', 'Careers'] as const;
 export type Tag = (typeof TAGS)[number];
 
 export const tagSlug = (t: string) =>

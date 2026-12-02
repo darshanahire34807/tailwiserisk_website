@@ -8,7 +8,8 @@ const personLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: SITE.author,
-  jobTitle: 'Market risk quant',
+  jobTitle: 'Founder, Tailwise Risk',
+  knowsAbout: ['Market risk', 'Counterparty credit risk', 'Regulatory capital', 'Model validation'],
   url: `${SITE.url}/about/`,
   worksFor: { '@type': 'Organization', name: SITE.name, url: SITE.url },
   sameAs: [LINKS.linkedinPersonal],
@@ -17,7 +18,7 @@ const personLd = {
 
 <BaseLayout
   title="About"
-  description="Tailwise Risk is written by Darshan Ahire, a market risk quant with eight years in VaR production, market data and regulatory reporting."
+  description="Darshan Ahire founded Tailwise Risk after more than eight years in quantitative finance, six of them in market risk. MSc Statistics, CQF."
   jsonLd={personLd}
 >
   <div class="wrap pt-12 md:pt-16">
@@ -29,28 +30,29 @@ const personLd = {
         <p class="text-[0.9rem] text-muted">Founder, Tailwise Risk</p>
       </div>
       <div class="lg:col-span-8">
-        <h1 class="font-serif text-4xl leading-[1.1] md:text-5xl">The same rules, a fraction of the team.</h1>
+        <h1 class="font-serif text-4xl leading-[1.1] md:text-5xl">Risk models fail in the gaps.</h1>
         <div class="prose mt-8 !max-w-2xl">
           <p>
-            I have spent more than eight years as a market risk quant. Most of that time went on the work that keeps a
-            risk number standing up: producing VaR and stressed VaR every day, deciding where market data comes from and
-            what to do when it is missing, and turning model output into regulatory reports that a supervisor will read
-            line by line.
+            I have spent more than eight years in quantitative finance, six of them in market risk. Most of that time went
+            on the work that keeps a risk number standing up: producing VaR and stressed VaR every day, deciding where
+            market data comes from and what to do when it is missing, and turning model output into regulatory reports
+            that a supervisor reads line by line.
           </p>
           <p>
             I trained as a statistician, with an MSc in Statistics, and later took the CQF. Along the way I collected the
             interview questions that really get asked for quant risk roles, and turned them into a book.
           </p>
           <p>
-            Tailwise Risk exists because of a mismatch I kept seeing. A regional, cooperative or challenger bank runs the
-            same Basel framework as a global systemically important bank: FRTB, SA-CCR, CVA capital and the backtesting
-            that goes with them. It does so with a fraction of the quant team. The rules are public, but the practical
-            knowledge of how they behave on a real book is mostly held inside large institutions.
+            In my experience risk models rarely fail in the textbook formula. They fail in the gaps between the model, the
+            data and the regulation: a proxy that behaved until the market moved, a vendor engine configured slightly
+            differently from the rule text, a capital number nobody can rebuild from first principles. Tailwise Risk
+            exists to work in those gaps.
           </p>
           <p>
-            This site is my attempt to write that knowledge down: worked examples with the numbers shown, small tools that
-            make a regulatory formula tangible, and checklists you can take into a model review. Over time it will grow
-            into tools and models for banks that need regulatory-grade analytics.
+            That means staying narrow and going deep: market risk, counterparty credit risk and regulatory capital, across
+            the whole model lifecycle. Build the analytics, validate them independently, and explain the result to the
+            people who have to sign it off. This site is where that work shows: worked examples with the numbers on the
+            page, tools that make a regulatory formula tangible, and checklists you can take into a model review.
           </p>
           <p>
             If you spot an error, or want to compare notes on a problem, <a href="/contact/">get in touch</a>.
@@ -71,6 +73,9 @@ const personLd = {
           </a>
           <a href="/contact/" class="btn btn-ghost">Contact</a>
         </div>
+        <p class="mt-6 text-[0.92rem]">
+          <a href={LINKS.linkedinCompany} class="link" rel="noopener">{LINKS.linkedinCta}</a>
+        </p>
       </div>
     </div>
   </div>

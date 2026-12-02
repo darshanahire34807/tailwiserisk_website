@@ -30,7 +30,7 @@ const {
   tags = [],
 } = Astro.props;
 
-const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · Market risk, FRTB, CCR and model validation`;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · Independent quantitative risk expertise`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href;
 const ogUrl = new URL(ogImage, Astro.site ?? SITE.url).href;
 const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];

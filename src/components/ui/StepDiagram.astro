@@ -1,0 +1,80 @@
+---
+/**
+ * Horizontal step diagram: numbered nodes on a connecting rule, titles beneath.
+ * On narrow screens the descriptions move below the diagram, keyed by number,
+ * so the columns stay legible; exactly one copy is displayed at each width.
+ */
+interface Step {
+  title: string;
+  body: string;
+}
+interface Props {
+  steps: Step[];
+  /** Index of the step that shows the severity scale (optional). */
+  severityStep?: number;
+  label: string;
+}
+const { steps, severityStep, label } = Astro.props;
+const n = steps.length;
+const pct = 50 / n; // centre of the first and last column
+const severities = [
+  { name: 'High', cls: 'text-risk-red border-risk-red' },
+  { name: 'Medium', cls: 'text-risk-amber border-risk-amber' },
+  { name: 'Low', cls: 'text-risk-green border-risk-green' },
+];
+---
+
+<figure class="not-prose" aria-label={label}>
+  <ol class="relative grid" style={`grid-template-columns: repeat(${n}, minmax(0, 1fr))`}>
+    <span
+      aria-hidden="true"
+      class="absolute top-[1.15rem] h-[2px] bg-gold sm:top-[1.4rem]"
+      style={`left:${pct}%;right:${pct}%`}></span>
+    {
+      steps.map((s, i) => (
+        <li class="relative flex flex-col items-center px-1 text-center sm:px-3">
+          <span class="num relative z-10 grid h-[2.3rem] w-[2.3rem] place-items-center rounded-full border-2 border-gold bg-paper text-[0.9rem] font-medium text-ink sm:h-[2.8rem] sm:w-[2.8rem] sm:text-base">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          {i < n - 1 && (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 8 10"
+              class="absolute top-[0.85rem] right-0 h-2.5 w-2 translate-x-1/2 text-gold sm:top-[1.1rem]"
+            >
+              <path d="M1 1l5 4-5 4" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          )}
+          <p class="mt-3 font-serif text-[0.95rem] leading-tight sm:text-[1.15rem]">{s.title}</p>
+          <p class="mt-2 hidden text-[0.9rem] leading-snug text-ink-2 md:block">{s.body}</p>
+          {i === severityStep && (
+            <p class="mt-2 hidden flex-wrap justify-center gap-1 md:flex" aria-label="Severity scale: high, medium, low">
+              {severities.map((sv) => (
+                <span class={`badge !px-1.5 !py-0 !text-[0.6rem] ${sv.cls}`}>{sv.name}</span>
+              ))}
+            </p>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <ol class="mt-6 space-y-3 border-t border-rule pt-4 md:hidden">
+    {
+      steps.map((s, i) => (
+        <li class="flex gap-3 text-[0.92rem] text-ink-2">
+          <span class="num shrink-0 text-accent">{String(i + 1).padStart(2, '0')}</span>
+          <span>
+            <span class="font-medium text-ink">{s.title}.</span> {s.body}
+            {i === severityStep && (
+              <span class="mt-1.5 flex gap-1" aria-label="Severity scale: high, medium, low">
+                {severities.map((sv) => (
+                  <span class={`badge !px-1.5 !py-0 !text-[0.6rem] ${sv.cls}`}>{sv.name}</span>
+                ))}
+              </span>
+            )}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</figure>

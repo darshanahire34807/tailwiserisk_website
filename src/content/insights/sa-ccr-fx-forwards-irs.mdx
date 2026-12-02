@@ -1,12 +1,12 @@
 ---
 title: "SA-CCR for a bank whose derivatives book is only FX forwards and vanilla IRS"
-description: "Most regional banks run a handful of FX forwards and swaps for clients and hedging. A worked SA-CCR calculation for one unmargined netting set, and the three numbers that drive the answer."
+description: "Many banks run a handful of FX forwards and swaps for clients and hedging. A worked SA-CCR calculation for one unmargined netting set, and the three numbers that drive the answer."
 date: 2026-12-17
 tags: ["CCR"]
 status: published
 ---
 
-For a bank with a small derivatives book, SA-CCR exposure is driven by three things: how long the swaps run, how much negative MtM you can bring to the table, and the 1.4 alpha that sits on top of everything. This article works one netting set end to end, the way a small bank's credit risk team would.
+For a vanilla derivatives book, SA-CCR exposure is driven by three things: how long the swaps run, how much negative MtM you can bring to the table, and the 1.4 alpha that sits on top of everything. This article works one netting set end to end, the way a credit risk team would.
 
 ## The formula, without the noise
 
@@ -87,11 +87,11 @@ EAD = 1.4 × (0 + 1.049) = **1.468m**
 | Negative MtM | Only about 12% relief through the multiplier, despite the set being 0.3m out of the money |
 | Alpha | 40% added to the whole PFE, with nothing to offset it |
 
-Three practical points follow for a small bank:
+Three practical points follow for a vanilla book:
 
 1. **Tenor is the lever.** Supervisory duration grows almost linearly in tenor for short maturities, so a client's 7-year swap costs roughly 1.6 times the add-on of the 4-year one.
 2. **Netting agreements only help inside an asset class.** An FX forward cannot offset a swap. Netting the two trades together leaves the add-ons unchanged. What it buys is MtM netting: split them into separate netting sets and the FX forward's +0.2m becomes replacement cost, while the swap's −0.5m can only help its own set's multiplier.
-3. **Margining changes everything.** A CSA with daily margin replaces the √(M / 1 year) maturity factor with one based on the margin period of risk, and RC picks up the threshold and minimum transfer amount. For a small bank, a CSA with its largest clients is often the single biggest SA-CCR saving available.
+3. **Margining changes everything.** A CSA with daily margin replaces the √(M / 1 year) maturity factor with one based on the margin period of risk, and RC picks up the threshold and minimum transfer amount. For a vanilla book, a CSA with the largest counterparties is often the single biggest SA-CCR saving available.
 
 ## Proportionality
 

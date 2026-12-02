@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PillarCard from '../components/ui/PillarCard.astro';
+import StepDiagram from '../components/ui/StepDiagram.astro';
+import SectionLabel from '../components/ui/SectionLabel.astro';
+import { HOW_WE_WORK, PILLARS } from '../data/pillars';
+import { getInsights, tagCounts } from '../lib/insights';
+import { FLAGS, SITE } from '../config';
+
+const liveTags = new Set(tagCounts(await getInsights()).keys());
+const services = FLAGS.servicesEnabled;
+const pageTitle = services ? 'Services' : 'Expertise';
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: `${pageTitle} · ${SITE.name}`,
+  description: SITE.description,
+  about: PILLARS.map((p) => ({ '@type': 'Thing', name: p.title, description: p.summary })),
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description="Risk analytics and model development, independent model validation, and advisory across market risk, counterparty credit risk and regulatory capital."
+  jsonLd={ld}
+>
+  <div class="grid-paper border-b border-rule">
+    <div class="wrap py-12 md:py-16">
+      <p class="label-caps !text-accent">{pageTitle}</p>
+      <h1 class="mt-3 max-w-3xl font-serif text-4xl leading-[1.08] md:text-5xl">
+        {services ? 'Services' : 'Areas we work in'}
+      </h1>
+      <p class="mt-5 max-w-2xl text-[1.08rem] leading-relaxed text-ink-2">
+        Tailwise Risk is independent and practitioner-led. The work is deliberately narrow: market risk, counterparty
+        credit risk and the regulatory capital built on them, covered in depth rather than everything covered thinly. It
+        spans the whole model lifecycle: build the analytics, validate them independently, and explain the results to the
+        people who have to sign them off, from risk committees to supervisors. The three areas below are where that work
+        sits.
+      </p>
+      <nav aria-label="Areas on this page" class="mt-8">
+        <ol class="flex flex-wrap gap-2">
+          {
+            PILLARS.map((p, i) => (
+              <li>
+                <a href={`#${p.id}`} class="tag !px-2.5 !py-1 !text-[0.8rem]">
+                  {String(i + 1).padStart(2, '0')} {p.title}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <div class="wrap mt-14 space-y-16">
+    {PILLARS.map((p, i) => <PillarCard pillar={p} index={i} liveTags={liveTags} variant="section" />)}
+  </div>
+
+  <section class="wrap mt-20" aria-labelledby="how-title">
+    <SectionLabel>Approach</SectionLabel>
+    <h2 id="how-title" class="mt-4 font-serif text-3xl md:text-4xl">How we work</h2>
+    <div class="mt-10">
+      <StepDiagram steps={HOW_WE_WORK} severityStep={2} label="How we work, in four steps: scope, independent analysis, findings graded by severity, remediation support" />
+    </div>
+  </section>
+
+  <div class="wrap mt-16">
+    <p class="border-t border-rule pt-8 font-serif text-xl md:text-2xl">
+      Have a question in one of these areas? <a class="link" href="/contact/">Get in touch</a>.
+    </p>
+  </div>
+</BaseLayout>

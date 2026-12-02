@@ -11,10 +11,18 @@ const year = new Date().getFullYear();
         <Monogram size={28} />
         <span class="font-serif text-xl"><span class="font-semibold">Tailwise</span><span class="text-ink-2"> Risk</span></span>
       </div>
-      <p class="mt-4 max-w-sm text-[0.95rem] text-ink-2">
-        Quantitative analysis of market risk, counterparty credit risk and model validation for banks that run Basel
-        rules with a small team.
-      </p>
+      <p class="mt-4 font-serif text-lg text-ink">{SITE.tagline}</p>
+      <p class="mt-2 max-w-sm text-[0.92rem] text-ink-2">{SITE.description}</p>
+      <a
+        href={LINKS.linkedinCompany}
+        rel="noopener"
+        class="mt-5 inline-flex max-w-sm items-start gap-2.5 border border-rule-strong px-3 py-2.5 text-[0.88rem] text-ink-2 no-underline hover:border-accent hover:text-ink"
+      >
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" class="mt-0.5 shrink-0 text-accent">
+          <path fill="currentColor" d="M0 1.15C0 .52.52 0 1.17 0h13.66C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.17 1.15H1.17C.52 16 0 15.48 0 14.85zM4.84 13.4V6.17H2.43v7.23zM3.64 5.18c.84 0 1.36-.56 1.36-1.25-.02-.71-.52-1.25-1.35-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.33 1.25zm2.54 8.22h2.4V9.36c0-.21.02-.43.08-.58.17-.43.57-.88 1.24-.88.87 0 1.22.66 1.22 1.64v3.86h2.4V9.25c0-2.22-1.18-3.25-2.77-3.25-1.3 0-1.86.72-2.18 1.21V6.17h-2.4c.04.68 0 7.23 0 7.23z" />
+        </svg>
+        <span>{LINKS.linkedinCta}</span>
+      </a>
     </div>
     <nav aria-label="Footer" class="grid grid-cols-2 gap-8 text-sm md:col-span-7 md:grid-cols-3">
       <div>
@@ -30,7 +38,7 @@ const year = new Date().getFullYear();
           <li>
             <a class="text-ink-2 no-underline hover:text-ink hover:underline" href={LINKS.linkedinCompany} rel="noopener">LinkedIn</a>
           </li>
-          <li><a class="text-ink-2 no-underline hover:text-ink hover:underline break-all" href={`mailto:${LINKS.email}`}>{LINKS.email}</a></li>
+          <li><a class="text-ink-2 no-underline hover:text-ink hover:underline" href={`mailto:${LINKS.email}`}>{LINKS.email.split('@')[0]}@<wbr />{LINKS.email.split('@')[1]}</a></li>
           <li><a class="text-ink-2 no-underline hover:text-ink hover:underline" href="/contact/">Contact form</a></li>
         </ul>
       </div>

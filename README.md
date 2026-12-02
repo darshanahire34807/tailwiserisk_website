@@ -1,6 +1,6 @@
 # tailwiserisk.com
 
-Static site for **Tailwise Risk**: quantitative risk research on market risk, FRTB, counterparty credit risk (CCR/CVA) and model validation.
+Static site for **Tailwise Risk**: independent quantitative risk expertise in market risk, counterparty credit risk and regulatory capital. *Quantitative risk, done properly.*
 
 - **Stack:** Astro 7 (static output), TypeScript, Tailwind CSS 4, MDX content collections, Preact islands, KaTeX (rendered at build time).
 - **JavaScript:** shipped only for the two calculator islands and a few-line theme toggle. Every other page is plain HTML and CSS.
@@ -61,7 +61,7 @@ Create `src/content/insights/my-slug.mdx`:
 title: 'Article title'
 description: 'One or two sentences. Used for the card, meta description and RSS.'
 date: 2027-01-15
-tags: ['FRTB']            # one or more of: FRTB, CCR, CVA, VaR/ES, Validation, Careers
+tags: ['FRTB']            # one or more of: FRTB, CCR, CVA, VaR/ES, Validation, Model Risk, Advisory, Careers
 status: published         # or coming-soon (shows the summary and a notify form)
 ---
 
@@ -80,7 +80,7 @@ A footnote.[^1]
 
 The URL is `/insights/my-slug/`. The table of contents is built from `##` headings. Reading time, JSON-LD, canonical URL, the RSS entry, the sitemap entry and the related articles are all generated. To embed a tool, import it and add `client:visible`, as the FRTB article does.
 
-To add a new tag, extend `TAGS` in `src/config.ts`. A tag page is generated at `/insights/tags/<tag>/`.
+To add a new tag, extend `TAGS` in `src/config.ts`. A tag appears in the filter bar and gets a page at `/insights/tags/<tag>/` only once at least one live article uses it.
 
 ## Adding a tool
 
@@ -126,6 +126,30 @@ This writes `public/favicon.svg`, `favicon.ico`, the PNG icons and `og-default.p
 - Then add both hostnames under **Custom domains** in the Pages project so certificates are issued.
 
 The canonical host is `https://tailwiserisk.com`, set as `site` in `astro.config.mjs` and `SITE.url` in `src/config.ts`.
+
+## Services flag
+
+`FLAGS.servicesEnabled` in `src/config.ts` controls whether the site uses commercial language. It is `false` until the launch date is confirmed.
+
+| | `false` (current) | `true` |
+|---|---|---|
+| Nav label for `/expertise/` | Expertise | Services |
+| `/expertise/` heading | Areas we work in | Services |
+| Pillars (Home and `/expertise/`) | Capabilities only | Plus an "Engagement types" line: project-based analytics, fixed-scope validation, advisory retainers and training |
+| Contact topic dropdown | Question, correction, collaboration, other | Adds "Discuss a project" |
+
+While the flag is `false`, no page may say "our services", "engage us", "hire", "book a call" or "pricing" in a commercial sense. Technical uses such as "pricing models" are allowed.
+
+`tests/services-flag.test.ts` builds the site in both states and checks for these words automatically. It runs with `npm test` and takes about 10 seconds.
+
+- **To switch the flag on:** set `servicesEnabled: true` in `src/config.ts`, push, and the next deploy carries the commercial copy.
+- **To preview the commercial version without changing config:**
+
+```bash
+SERVICES_ENABLED=1 npm run dev
+```
+
+The pillar content (capabilities, typical questions, engagement types) lives in `src/data/pillars.ts`. It drives both the Home cards and `/expertise/`.
 
 ## Scheduled publishing
 

@@ -54,3 +54,10 @@ export function related(current: Insight, all: Insight[], n = 3): Insight[] {
     .slice(0, n)
     .map((x) => x.e);
 }
+
+/** Number of live articles per tag (tags with no articles are absent). */
+export function tagCounts(entries: Insight[]): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const e of entries) for (const t of e.data.tags) m.set(t, (m.get(t) ?? 0) + 1);
+  return m;
+}

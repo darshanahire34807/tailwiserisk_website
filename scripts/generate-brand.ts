@@ -66,19 +66,19 @@ body{margin:0;width:1200px;height:630px;background:#F7F5F0;color:#1B2A4A;positio
 background-image:linear-gradient(rgba(27,42,74,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(27,42,74,.05) 1px,transparent 1px);background-size:30px 30px}
 .top{position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:16px;font:600 34px S}
 .top span{color:#3B4763;font-weight:400}
-h1{position:absolute;left:72px;top:170px;width:580px;margin:0;font:600 54px/1.1 S;letter-spacing:-.01em}
+h1{position:absolute;left:72px;top:160px;width:590px;margin:0;font:600 46px/1.12 S;letter-spacing:-.01em}
 .lab{position:absolute;left:72px;bottom:64px;font:500 18px M;letter-spacing:.14em;color:#7D6318;text-transform:uppercase}
 .rule{position:absolute;left:72px;right:72px;bottom:110px;border-top:2px solid #C9A84C}
 svg.c{position:absolute;left:0;top:0}
 </style></head><body>
 <div class="top">${icon('transparent', '#1B2A4A', '#C9A84C').replace('<svg ', '<svg width="56" height="56" ')}Tailwise<span>Risk</span></div>
-<h1>Market risk, CCR and regulatory models for banks without a big quant team.</h1>
+<h1>Market risk, counterparty risk and regulatory capital. Modelled, validated and explained.</h1>
 <svg class="c" width="1200" height="630"><path d="${og.leftTail}" fill="#1B2A4A" fill-opacity=".1"/><path d="${og.tail}" fill="#C9A84C" fill-opacity=".55"/><path d="${og.line}" fill="none" stroke="#1B2A4A" stroke-width="3"/>
 <path d="M670 470.75H1160" stroke="#1B2A4A" stroke-width="1.5"/>
 <path d="M${og.xOf(q)} 470V330" stroke="#1B2A4A" stroke-width="1.5" stroke-dasharray="5 5"/>
 <text x="${og.xOf(q) + 10}" y="342" font-family="M" font-size="19" fill="#7D6318">97.5%</text></svg>
 <div class="rule"></div>
-<div class="lab">FRTB · SA-CCR · CVA · Model validation</div>
+<div class="lab">Analytics · Model validation · Advisory</div>
 </body></html>`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });

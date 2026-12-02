@@ -5,42 +5,15 @@ import SectionLabel from '../components/ui/SectionLabel.astro';
 import ArticleCard from '../components/ui/ArticleCard.astro';
 import BookCTA from '../components/ui/BookCTA.astro';
 import NewsletterForm from '../components/ui/NewsletterForm.astro';
+import PillarCard from '../components/ui/PillarCard.astro';
 import FrtbCalculator from '../components/tools/FrtbCalculator.tsx';
-import { getInsights } from '../lib/insights';
-import { LINKS, SITE } from '../config';
+import { getInsights, tagCounts } from '../lib/insights';
+import { PILLARS } from '../data/pillars';
+import { FLAGS, LINKS, SITE } from '../config';
 
-const latest = (await getInsights()).slice(0, 3);
-
-const domains = [
-  {
-    n: '01',
-    title: 'Market Risk & FRTB',
-    body: 'Internal models and the standardised approach as they are actually run: data, assumptions and the numbers that move capital.',
-    items: ['VaR', 'ES', 'SBM', 'DRC', 'IMA tests'],
-    href: '/insights/tags/frtb/',
-  },
-  {
-    n: '02',
-    title: 'Counterparty Credit Risk & CVA',
-    body: 'Exposure measurement from regulatory formulae to simulation, and the CVA capital frameworks that sit on top.',
-    items: ['SA-CCR', 'EE / PFE / EEPE', 'BA-CVA', 'SA-CVA'],
-    href: '/insights/tags/ccr/',
-  },
-  {
-    n: '03',
-    title: 'Model Validation',
-    body: 'Independent review that a supervisor will accept: tests with stated power, clear thresholds and honest limitations.',
-    items: ['Backtesting', 'PLA', 'Benchmarking', 'Governance'],
-    href: '/insights/tags/validation/',
-  },
-];
-
-const facts = [
-  { v: '97.5%', l: 'ES confidence level under FRTB internal models' },
-  { v: '250', l: 'Trading days in a regulatory backtest window' },
-  { v: '3', l: 'Correlation scenarios in the sensitivities-based method' },
-  { v: '1.4', l: 'Alpha multiplier on SA-CCR exposure at default' },
-];
+const insights = await getInsights();
+const latest = insights.slice(0, 3);
+const liveTags = new Set(tagCounts(insights).keys());
 
 const orgLd = {
   '@context': 'https://schema.org',
@@ -49,9 +22,21 @@ const orgLd = {
   url: SITE.url,
   logo: `${SITE.url}/icon-512.png`,
   description: SITE.description,
+  slogan: SITE.tagline,
   email: LINKS.email,
   founder: { '@type': 'Person', name: SITE.author },
-  knowsAbout: ['Market risk', 'FRTB', 'Counterparty credit risk', 'SA-CCR', 'CVA', 'Model validation', 'Value at risk'],
+  address: { '@type': 'PostalAddress', addressLocality: 'Pune', addressRegion: 'Maharashtra', addressCountry: 'IN' },
+  knowsAbout: [
+    'Market risk',
+    'Counterparty credit risk',
+    'Regulatory capital',
+    'FRTB',
+    'SA-CCR',
+    'CVA',
+    'Expected shortfall',
+    'Model validation',
+    'Model risk management',
+  ],
   sameAs: [LINKS.linkedinCompany],
 };
 const siteLd = {
@@ -59,6 +44,7 @@ const siteLd = {
   '@type': 'WebSite',
   name: SITE.name,
   url: SITE.url,
+  description: SITE.description,
 };
 ---
 
@@ -67,16 +53,14 @@ const siteLd = {
   <section class="grid-paper relative border-b border-rule" aria-labelledby="hero-title">
     <div class="wrap grid items-center gap-10 py-12 md:py-20 lg:grid-cols-12 lg:gap-12">
       <div class="lg:col-span-6">
-        <p class="label-caps">Market risk · Counterparty credit risk · Model validation</p>
-        <h1 id="hero-title" class="mt-4 font-serif text-[2.15rem] leading-[1.08] xs:text-[2.5rem] md:text-[3.35rem]">
-          Market risk, CCR and regulatory models for banks without a big quant team.
+        <p class="max-w-lg text-[0.92rem] font-medium text-accent">{SITE.description}</p>
+        <h1 id="hero-title" class="mt-4 font-serif text-[2.05rem] leading-[1.08] xs:text-[2.35rem] md:text-[3.1rem]">
+          {SITE.hero.headline}
         </h1>
-        <p class="mt-5 max-w-xl text-[1.08rem] leading-relaxed text-ink-2 md:text-[1.15rem]">
-          Practitioner-grade analysis of FRTB, SA-CCR, CVA and model validation, written for regional and mid-sized banks
-          worldwide.
-        </p>
+        <p class="mt-5 max-w-xl text-[1.08rem] leading-relaxed text-ink-2 md:text-[1.15rem]">{SITE.hero.subline}</p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/insights/" class="btn btn-primary">Read the insights <span aria-hidden="true">→</span></a>
+          <a href="/expertise/" class="btn btn-primary">{FLAGS.servicesEnabled ? 'Services' : 'Areas of expertise'} <span aria-hidden="true">→</span></a>
+          <a href="/insights/" class="btn btn-ghost">Read the insights</a>
           <a href="/tools/" class="btn btn-ghost">Try the tools</a>
         </div>
       </div>
@@ -88,48 +72,29 @@ const siteLd = {
     </div>
   </section>
 
-  <!-- Facts strip -->
-  <section aria-label="Reference figures" class="border-b border-rule">
-    <dl class="wrap grid grid-cols-2 divide-rule md:grid-cols-4 md:divide-x">
+  <!-- Credibility row -->
+  <section aria-label="Background" class="border-b border-rule">
+    <dl class="wrap grid grid-cols-2 md:grid-cols-4">
       {
-        facts.map((f, i) => (
-          <div class={`flex flex-col py-5 md:px-5 ${i % 2 ? 'pl-4 border-l border-rule md:border-l-0' : ''} ${i < 2 ? 'border-b border-rule md:border-b-0' : ''} ${i === 0 ? 'md:pl-0' : ''}`}>
-            <dt class="order-2 mt-1 text-[0.8rem] leading-snug text-muted">{f.l}</dt>
-            <dd class="num order-1 text-2xl text-ink md:text-[1.75rem]">{f.v}</dd>
+        SITE.credentials.map((c, i) => (
+          <div class={`flex flex-col py-5 md:px-5 ${i % 2 ? 'border-l border-rule pl-4' : ''} ${i < 2 ? 'border-b border-rule md:border-b-0' : ''} ${i === 0 ? 'md:pl-0' : ''} ${i === 2 ? 'md:border-l md:border-rule' : ''}`}>
+            <dt class="order-2 mt-1 text-[0.8rem] leading-snug text-muted">{c.label}</dt>
+            <dd class="num order-1 text-2xl text-ink md:text-[1.75rem]">{c.value}</dd>
           </div>
         ))
       }
     </dl>
   </section>
 
-  <!-- Domains -->
-  <section class="wrap py-16 md:py-20" aria-labelledby="domains-title">
-    <SectionLabel>Coverage</SectionLabel>
-    <h2 id="domains-title" class="mt-4 max-w-2xl font-serif text-3xl md:text-4xl">
-      Three domains, written at the level you work at.
-    </h2>
+  <!-- Pillars -->
+  <section class="wrap py-16 md:py-20" aria-labelledby="pillars-title">
+    <SectionLabel>{FLAGS.servicesEnabled ? 'Services' : 'Expertise'}</SectionLabel>
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+      <h2 id="pillars-title" class="max-w-2xl font-serif text-3xl md:text-4xl">Build, validate, explain.</h2>
+      <a href="/expertise/" class="link text-[0.95rem]">{FLAGS.servicesEnabled ? 'All services' : 'All areas of expertise'} →</a>
+    </div>
     <div class="mt-10 grid gap-px border border-rule bg-rule md:grid-cols-3">
-      {
-        domains.map((d) => (
-          <article class="group relative flex flex-col bg-paper p-6 md:p-7">
-            <p class="num text-sm text-accent">{d.n}</p>
-            <h3 class="mt-3 font-serif text-[1.45rem]">
-              <a href={d.href} class="no-underline after:absolute after:inset-0 group-hover:text-accent">
-                {d.title}
-              </a>
-            </h3>
-            <p class="mt-3 text-[0.95rem] text-ink-2">{d.body}</p>
-            <ul class="num mt-6 flex flex-wrap gap-x-3 gap-y-1 border-t border-rule pt-4 text-[0.82rem] text-ink-2">
-              {d.items.map((it, i) => (
-                <li>
-                  {it}
-                  {i < d.items.length - 1 && <span class="ml-3 text-rule-strong" aria-hidden="true">/</span>}
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))
-      }
+      {PILLARS.map((p, i) => <PillarCard pillar={p} index={i} liveTags={liveTags} />)}
     </div>
   </section>
 
