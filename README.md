@@ -99,7 +99,7 @@ This writes `public/favicon.svg`, `favicon.ico`, the PNG icons and `og-default.p
 
 ## Deploying to Cloudflare Pages
 
-The site is a Cloudflare Pages project named **`tailwiserisk`**, served at `https://tailwiserisk.pages.dev`. It is deployed by **GitHub Actions** (`.github/workflows/deploy.yml`) using direct upload. Cloudflare's own Git integration is not used.
+**Live at https://tailwiserisk.com** (launched 4 Dec 2026). The site is a Cloudflare Pages project named **`tailwiserisk`**, also reachable at `https://tailwiserisk.pages.dev`. It is deployed by **GitHub Actions** (`.github/workflows/deploy.yml`) using direct upload. Cloudflare's own Git integration is not used.
 
 The workflow installs, tests, builds and uploads `dist/`. It runs:
 
@@ -130,20 +130,14 @@ npx wrangler pages deploy dist --project-name tailwiserisk --branch main
 
 `public/_headers` sets security headers (including a CSP that allows `plausible.io` for analytics), long-lived caching for hashed assets in `/_astro/`, and `noindex` on `/downloads/`. Cloudflare Pages serves `dist/404.html` for unknown routes automatically.
 
-### Connecting tailwiserisk.com
+### Domain (done)
 
-**If the domain's DNS is on Cloudflare (recommended):**
-
-1. Open the Pages project, then **Custom domains → Set up a custom domain** and enter `tailwiserisk.com`. Cloudflare creates the CNAME (flattened at the apex) for you.
-2. Add `www.tailwiserisk.com` as a second custom domain.
-3. Redirect `www` to the apex. Under **Rules → Redirect Rules**, add: hostname equals `www.tailwiserisk.com`, then dynamic redirect to `concat("https://tailwiserisk.com", http.request.uri.path)`, status 301.
-4. Under **SSL/TLS**, set the mode to **Full (strict)** and turn on **Always Use HTTPS**.
-
-**If DNS stays at another registrar:**
-
-- `www`: add a `CNAME` record pointing `www` to `<project>.pages.dev`.
-- Apex: many registrars cannot CNAME the apex. Use ALIAS/ANAME if the registrar supports it; otherwise move the nameservers to Cloudflare, which is free and the simplest option.
-- Then add both hostnames under **Custom domains** in the Pages project so certificates are issued.
+- DNS for tailwiserisk.com is on Cloudflare: nameservers `meilani.ns.cloudflare.com` and `quinton.ns.cloudflare.com`. The domain is still registered at Squarespace.
+- `tailwiserisk.com` and `www.tailwiserisk.com` are proxied CNAMEs to `tailwiserisk.pages.dev`, attached as custom domains on the Pages project, with HTTPS certificates issued.
+- Google Workspace email records were left untouched: MX `smtp.google.com`, SPF and DKIM (`google._domainkey`).
+- Optional:
+  - Add a Redirect Rule so that `www` 301s to the apex. Both currently serve the site, with canonical tags pointing to the apex.
+  - Add a DMARC record before sending the newsletter from your own domain.
 
 The canonical host is `https://tailwiserisk.com`, set as `site` in `astro.config.mjs` and `SITE.url` in `src/config.ts`.
 
