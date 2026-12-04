@@ -7,3 +7,4 @@ dist/
 .DS_Store
 lighthouse/
 scripts/.favicon-48.png
+.wrangler/

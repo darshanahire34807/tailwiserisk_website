@@ -1,0 +1,9 @@
+// Cloudflare Pages config for a fully static site. Its presence stops wrangler
+// from auto-configuring a server adapter. Deploys run from GitHub Actions:
+// .github/workflows/deploy.yml
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tailwiserisk",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-01"
+}

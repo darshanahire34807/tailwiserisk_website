@@ -99,14 +99,34 @@ This writes `public/favicon.svg`, `favicon.ico`, the PNG icons and `og-default.p
 
 ## Deploying to Cloudflare Pages
 
-1. Push the repository to GitHub.
-2. In Cloudflare, go to **Workers & Pages → Create → Pages → Connect to Git** and select the repository.
-3. Build settings:
-   - Framework preset: **Astro**
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Environment variable: `NODE_VERSION` = `22`
-4. Save and deploy. Every push to the production branch redeploys, and other branches get preview URLs.
+The site is a Cloudflare Pages project named **`tailwiserisk`**, served at `https://tailwiserisk.pages.dev`. It is deployed by **GitHub Actions** (`.github/workflows/deploy.yml`) using direct upload. Cloudflare's own Git integration is not used.
+
+The workflow installs, tests, builds and uploads `dist/`. It runs:
+
+- on every push to the production branch (`claude/lucid-hopper-sodb8o`, or `main` if you rename it);
+- daily at **03:00 UTC**, so scheduled articles publish on their date;
+- on demand, from **Actions → Deploy → Run workflow**.
+
+**One-time setup:** in GitHub, open **Settings → Secrets and variables → Actions → New repository secret** and add:
+
+| Secret | Value |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | A Cloudflare API token with **Account → Cloudflare Pages → Edit** |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
+
+If a secret is missing, the workflow stops with an error that says so.
+
+To deploy by hand from your own machine:
+
+```bash
+npm run build
+```
+
+```bash
+npx wrangler pages deploy dist --project-name tailwiserisk --branch main
+```
+
+`wrangler.jsonc` marks the project as a static Pages site. Keep it: without it, wrangler may try to install a server adapter and rewrite the Astro config.
 
 `public/_headers` sets security headers (including a CSP that allows `plausible.io` for analytics), long-lived caching for hashed assets in `/_astro/`, and `noindex` on `/downloads/`. Cloudflare Pages serves `dist/404.html` for unknown routes automatically.
 
@@ -155,13 +175,7 @@ The pillar content (capabilities, typical questions, engagement types) lives in 
 
 An article goes live on the date in its frontmatter: dates are calendar days, read as 00:00 UTC. Production builds leave out every article dated in the future, so it has no page and no entry on the index, tag pages, RSS feed or sitemap. The rule lives in `src/lib/schedule.ts` and is tested in `tests/schedule.test.ts`.
 
-A daily rebuild at **03:00 UTC** picks up articles whose date has arrived. A GitHub Actions cron (`.github/workflows/scheduled-rebuild.yml`) calls a Cloudflare Pages deploy hook, and Cloudflare runs the build.
-
-**One-time setup:**
-
-1. In Cloudflare, open **Workers & Pages → your project → Settings → Builds → Deploy hooks**, add a hook (name `daily-rebuild`, branch `main` or your production branch), and copy its URL.
-2. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `CLOUDFLARE_PAGES_DEPLOY_HOOK` and paste the URL. Treat it like a password: anyone with the URL can trigger builds.
-3. Test it under **Actions → Scheduled rebuild → Run workflow**. A new deployment should appear in Cloudflare within a minute.
+A daily deploy at **03:00 UTC** picks up articles whose date has arrived. It is the scheduled run of the Deploy workflow, so there is no separate setup beyond the two secrets above.
 
 **Notes:**
 
