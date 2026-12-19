@@ -35,7 +35,7 @@ export const BOOK_SAMPLES: BookSample[] = [
     section: '4.5',
     title: 'SA-CVA versus BA-CVA',
     intuition:
-      "CVA moves with market factors, so Basel III requires capital against its volatility. Two calculation regimes exist, scaled to a bank's sophistication. BA-CVA (the Basic Approach) is a formula on regulatory inputs: no sensitivities, no internal models; crude, conservative and cheap to run. SA-CVA (the Standardised Approach for CVA) is FRTB's sensitivities-based method transplanted: compute the sensitivities of CVA itself to market risk factors, then weight and aggregate them with supervisory parameters. SA-CVA needs supervisory approval and a genuine CVA engine. That is the price of a lower, more risk-sensitive charge and recognition of hedges.",
+      "CVA moves with market factors, so Basel III/IV requires capital against its volatility. Two calculation regimes exist, scaled to a bank's sophistication. BA-CVA (the Basic Approach) is a formula on regulatory inputs: no sensitivities, no internal models; crude, conservative and cheap to run. SA-CVA (the Standardised Approach for CVA) is FRTB's sensitivities-based method transplanted: compute the sensitivities of CVA itself to market risk factors, then weight and aggregate them with supervisory parameters. SA-CVA needs supervisory approval and a genuine CVA engine. That is the price of a lower, more risk-sensitive charge and recognition of hedges.",
     wrong: [
       'Candidates say "SA is standard, BA is basic" without the operative distinction: sensitivities vs no sensitivities, hedge recognition vs (mostly) none, approval vs default.',
       'Forgetting vega: SA-CVA includes the volatility (vega) risk of CVA, which BA-CVA ignores entirely.',
@@ -46,7 +46,7 @@ export const BOOK_SAMPLES: BookSample[] = [
     probe: [
       'Why does SA-CVA recognise market hedges while BA-CVA barely does?',
       'What infrastructure does SA-CVA approval actually require? Where do banks fail?',
-      'Why did the Basel Committee abandon IMA-CVA?',
+      'Why was IMA-CVA abandoned by the Basel Committee?',
     ],
   },
   {
@@ -64,7 +64,7 @@ export const BOOK_SAMPLES: BookSample[] = [
     probe: [
       'Write the NMRF aggregation formula and explain the ρ = 0.6 blend.',
       'Calibrate a stress shock for an exotic vol parameter with 20 sparse quotes. Walk me through it.',
-      'Why is there no diversification between the ES block and the NMRF block?',
+      'Why no diversification between the ES block and the NMRF block?',
     ],
   },
 ];
