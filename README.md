@@ -192,7 +192,10 @@ Analytics are off by default. To turn on Plausible, set `ANALYTICS.PLAUSIBLE_DOM
 
 ## Book assets
 
-The cover lives in `src/assets/book/`, with a 1× file and an @2x file. `BookCover.astro` builds AVIF and WebP versions at 1× and 2× through `astro:assets`. Never commit the book PDF or any book text beyond the three approved excerpts in `src/data/book-samples.ts`.
+- **Cover images:** `src/assets/book/book-thumbnail-1080.png` and `book-free-sample-thumbnail-1080.png`. `BookCover.astro` serves them as responsive AVIF/WebP.
+- **Links and blurb:** `BOOK.url` (the book's own Topmate page), `BOOK.sampleUrl` (the free sample) and `BOOK.blurb`, all in `src/config.ts`.
+- Link only to the book and the sample on Topmate, never the Topmate profile.
+- Never commit the book PDF, or any book text beyond the three approved excerpts in `src/data/book-samples.ts`.
 
 ## Founder photo
 

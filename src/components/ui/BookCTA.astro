@@ -1,42 +1,24 @@
 ---
 import BookCover from './BookCover.astro';
-import { BOOK, LINKS } from '../../config';
-interface Props {
-  line?: string;
-}
-const {
-  line = 'Real interview questions for market risk, CCR and model validation roles, answered intuition first, mathematics second, practical reality third.',
-} = Astro.props;
+import { BOOK } from '../../config';
 ---
 
 <section aria-labelledby="book-cta-title" class="inverse">
   <div class="wrap grid items-center gap-8 py-12 sm:grid-cols-[auto_1fr] md:gap-12 md:py-14">
-    <a
-      href="/book/"
-      class="block w-[120px] shadow-[8px_10px_0_-2px_rgba(0,0,0,0.3)] md:w-[150px]"
-      aria-hidden="true"
-      tabindex="-1"
-    >
-      <BookCover width={150} class="w-full" />
+    <a href="/book/" class="block w-[180px] md:w-[240px]" aria-hidden="true" tabindex="-1">
+      <BookCover sizes="(min-width: 768px) 240px, 180px" class="shadow-[0_12px_30px_-12px_rgba(0,0,0,0.6)]" />
     </a>
     <div class="max-w-2xl">
       <p class="label-caps !text-accent">The book</p>
       <h2 id="book-cta-title" class="mt-2 font-serif text-2xl md:text-3xl">{BOOK.title}</h2>
       <p class="mt-1 font-serif text-ink-2 italic">{BOOK.subtitle}</p>
-      <p class="mt-3 text-ink-2">{line}</p>
-      <div class="mt-5 flex flex-wrap gap-3">
-        {
-          LINKS.gumroadUrl ? (
-            <a href={LINKS.gumroadUrl} class="btn btn-accent" rel="noopener">
-              Buy the book
-            </a>
-          ) : (
-            <a href="/book/#notify" class="btn btn-accent">
-              Get notified at launch
-            </a>
-          )
-        }
-        <a href="/book/" class="btn btn-ghost !border-rule-strong">See what’s inside</a>
+      <p class="mt-3 text-ink-2">{BOOK.blurb}</p>
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <a href={BOOK.url} class="btn btn-accent" rel="noopener">
+          Get the book <span aria-hidden="true">→</span>
+        </a>
+        <a href={BOOK.sampleUrl} class="btn btn-ghost !border-rule-strong" rel="noopener">Read a free sample</a>
+        <a href="/book/" class="link text-[0.92rem]">What’s inside</a>
       </div>
     </div>
   </div>

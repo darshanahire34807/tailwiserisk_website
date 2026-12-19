@@ -4,7 +4,6 @@ The site is live at https://tailwiserisk.com and deploys automatically from GitH
 
 - [ ] **Services launch date**: when confirmed, set `FLAGS.servicesEnabled = true` in `src/config.ts`. See README → Services flag.
 
-- [ ] **Gumroad URL**: set `LINKS.gumroadUrl` in `src/config.ts`. Until then, the book buttons show "Get notified at launch", which goes to the waitlist form (Kit, `source: book-waitlist`).
 - [ ] **Photo**: save a square JPG at `public/images/darshan.jpg` (at least 400×400). It is picked up automatically on the next build; until then the brand monogram is shown.
 - [ ] **Kit form URLs and Formspree endpoint**:
   - `NEWSLETTER.newsletterFormUrl` is the Kit form "Site – newsletter". It also serves the book waitlist.
@@ -17,4 +16,4 @@ The site is live at https://tailwiserisk.com and deploys automatically from GitH
 - [ ] **Legal review** of `/privacy`, `/terms` and `/disclaimer`, which are still marked "Draft, to be reviewed". Points for the reviewer:
   - Whether an EU or UK representative is needed under GDPR and UK GDPR Article 27.
   - DPDP Act grievance timelines once the DPDP Rules apply.
-  - Gumroad's role as merchant of record.
+  - Topmate's role in book sales (processor or independent controller).

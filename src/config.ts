@@ -36,8 +36,6 @@ export const LINKS = {
   /** CTA text wherever the company LinkedIn is promoted. */
   linkedinCta: 'Follow Tailwise Risk for market risk, CCR and regulatory capital.',
   email: 'darshan@tailwiserisk.com',
-  /** TODO: Gumroad product URL for the book. Empty = "Get notified at launch" (book waitlist form). */
-  gumroadUrl: '',
 };
 
 /** Founder photo: drop a square JPG at public/images/darshan.jpg and it is picked up at build time. */
@@ -94,6 +92,13 @@ export const BOOK = {
   format: 'PDF ebook',
   licence: 'Each copy is licensed to one purchaser.',
   disclaimer: 'Educational material only. Not affiliated with, sponsored by or endorsed by any bank or employer.',
+  /** Short blurb used on Home and /book. */
+  blurb:
+    '300+ pages on VaR and ES, FRTB SA and IMA, CVA and CCR, rates and volatility models, and model governance, built from real interview questions at large banks.',
+  /** The book's own Topmate page (not the Topmate profile). */
+  url: 'https://topmate.io/darshan_ahire/2469343',
+  /** Free sample on Topmate. */
+  sampleUrl: 'https://topmate.io/darshan_ahire/2469382',
   chapters: [
     'Value at Risk and Expected Shortfall',
     'Options Pricing and the Greeks',

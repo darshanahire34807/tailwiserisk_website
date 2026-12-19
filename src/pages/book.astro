@@ -2,9 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BookCover from '../components/ui/BookCover.astro';
 import SectionLabel from '../components/ui/SectionLabel.astro';
-import NewsletterForm from '../components/ui/NewsletterForm.astro';
+import { getImage } from 'astro:assets';
+import bookThumb from '../assets/book/book-thumbnail-1080.png';
 import AuthorBox from '../components/ui/AuthorBox.astro';
-import { BOOK, LINKS, SITE } from '../config';
+import { BOOK, SITE } from '../config';
 import { BOOK_SAMPLES } from '../data/book-samples';
 
 const audience = [
@@ -32,8 +33,8 @@ const bookLd = {
   bookEdition: BOOK.edition,
   numberOfPages: BOOK.pages,
   inLanguage: 'en',
-  image: `${SITE.url}/og-default.png`,
-  ...(LINKS.gumroadUrl ? { url: LINKS.gumroadUrl } : {}),
+  image: new URL((await getImage({ src: bookThumb, width: 1080, format: 'png' })).src, SITE.url).href,
+  url: BOOK.url,
 };
 ---
 
@@ -44,15 +45,20 @@ const bookLd = {
 >
   <section class="grid-paper border-b border-rule">
     <div class="wrap grid items-start gap-10 py-12 md:grid-cols-[auto_1fr] md:gap-16 md:py-16">
-      <div class="mx-auto w-[220px] shadow-[10px_12px_0_-2px_rgba(27,42,74,0.16)] md:w-[280px]">
-        <BookCover width={280} class="w-full" loading="eager" fetchpriority="high" />
+      <div class="mx-auto w-[260px] md:w-[340px]">
+        <BookCover
+          sizes="(min-width: 768px) 340px, 260px"
+          loading="eager"
+          fetchpriority="high"
+          class="shadow-[0_18px_40px_-18px_rgba(27,42,74,0.55)]"
+        />
       </div>
       <div class="max-w-2xl">
         <p class="label-caps !text-accent">The book</p>
         <h1 class="mt-3 font-serif text-4xl leading-[1.06] md:text-[3.2rem]">{BOOK.title}</h1>
         <p class="mt-3 font-serif text-xl text-ink-2 italic">{BOOK.subtitle}</p>
-        <p class="mt-5 text-[1.04rem] text-ink-2">
-          Questions from real interviews for market risk, CCR, model validation and quant analytics roles at large banks.
+        <p class="mt-5 text-[1.04rem] text-ink-2">{BOOK.blurb}</p>
+        <p class="mt-3 text-[1.04rem] text-ink-2">
           Every answer is written intuition first, mathematics second and practical reality third.
         </p>
 
@@ -62,25 +68,13 @@ const bookLd = {
             <div class="flex gap-1.5"><dt class="sr-only">Length</dt><dd>{BOOK.pages} pages</dd></div>
             <div class="flex gap-1.5"><dt class="sr-only">Format</dt><dd>{BOOK.format}</dd></div>
           </dl>
-          <div class="mt-4 border-t border-gold/60 pt-4">
-            {
-              LINKS.gumroadUrl ? (
-                <a href={LINKS.gumroadUrl} class="btn btn-accent" rel="noopener">
-                  Buy on Gumroad <span aria-hidden="true">→</span>
-                </a>
-              ) : (
-                <NewsletterForm
-                  id="notify"
-                  compact
-                  source="book-waitlist"
-                  submitLabel="Notify me"
-                  headline="Get notified at launch"
-                  body="One email when the book is out, then The Tail once a month. Unsubscribe any time."
-                />
-              )
-            }
+          <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-gold/60 pt-4">
+            <a href={BOOK.url} class="btn btn-accent" rel="noopener">
+              Get the book <span aria-hidden="true">→</span>
+            </a>
+            <a href={BOOK.sampleUrl} class="btn btn-ghost" rel="noopener">Read a free sample</a>
           </div>
-          <p class="mt-4 text-[0.78rem] text-muted">{BOOK.licence}</p>
+          <p class="mt-4 text-[0.78rem] text-muted">Sold and delivered through Topmate. {BOOK.licence}</p>
         </div>
         <p class="mt-3 text-[0.8rem] text-muted">{BOOK.disclaimer}</p>
       </div>
@@ -184,6 +178,17 @@ const bookLd = {
           ))
         }
       </div>
+
+      <div class="mt-8 flex max-w-3xl flex-col gap-5 border border-rule bg-paper p-5 sm:flex-row sm:items-center">
+        <div class="w-[120px] shrink-0">
+          <BookCover variant="sample" sizes="120px" />
+        </div>
+        <div>
+          <p class="font-serif text-xl">Want more than three questions?</p>
+          <p class="mt-1 text-[0.95rem] text-ink-2">Read the free sample, then decide.</p>
+          <a href={BOOK.sampleUrl} class="btn btn-accent mt-4" rel="noopener">Read a free sample</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -200,17 +205,12 @@ const bookLd = {
         <p class="font-serif text-2xl">{BOOK.title}</p>
         <p class="mt-1 text-[0.8rem] text-muted">{BOOK.disclaimer}</p>
       </div>
-      {
-        LINKS.gumroadUrl ? (
-          <a href={LINKS.gumroadUrl} class="btn btn-primary shrink-0" rel="noopener">
-            Buy on Gumroad <span aria-hidden="true">→</span>
-          </a>
-        ) : (
-          <a href="#notify" class="btn btn-primary shrink-0">
-            Get notified at launch
-          </a>
-        )
-      }
+      <div class="flex shrink-0 flex-wrap gap-3">
+        <a href={BOOK.url} class="btn btn-primary" rel="noopener">
+          Get the book <span aria-hidden="true">→</span>
+        </a>
+        <a href={BOOK.sampleUrl} class="btn btn-ghost" rel="noopener">Read a free sample</a>
+      </div>
     </div>
   </div>
 </BaseLayout>

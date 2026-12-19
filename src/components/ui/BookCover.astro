@@ -1,45 +1,46 @@
 ---
 /**
- * Book cover, optimised through Astro's image pipeline.
- * 1x density is generated from the standard cover file, 2x from the @2x file,
- * each as AVIF with a WebP fallback, sized to the display width.
+ * Book thumbnail (1080×1080, cover on a coloured square), optimised through
+ * Astro's image pipeline as AVIF/WebP at several widths.
+ * variant="book" is the main thumbnail; variant="sample" is the free-sample one.
  */
-import { getImage } from 'astro:assets';
-import cover from '../../assets/book/market-risk-from-the-inside-cover.png';
-import cover2x from '../../assets/book/market-risk-from-the-inside-cover@2x.png';
+import { Picture } from 'astro:assets';
+import bookThumb from '../../assets/book/book-thumbnail-1080.png';
+import sampleThumb from '../../assets/book/book-free-sample-thumbnail-1080.png';
 import { BOOK } from '../../config';
 
 interface Props {
-  /** CSS display width in px */
-  width?: number;
+  variant?: 'book' | 'sample';
+  /** CSS `sizes` hint, e.g. "(min-width: 768px) 320px, 70vw" */
+  sizes?: string;
   class?: string;
   loading?: 'lazy' | 'eager';
   fetchpriority?: 'high' | 'auto';
 }
-const { width = 240, class: cls = '', loading = 'lazy', fetchpriority = 'auto' } = Astro.props;
-const height = Math.round((width * cover.height) / cover.width);
-
-const variant = async (format: 'avif' | 'webp') => {
-  const [a, b] = await Promise.all([
-    getImage({ src: cover, width, format, quality: 80 }),
-    getImage({ src: cover2x, width: width * 2, format, quality: 70 }),
-  ]);
-  return { src: a.src, srcset: `${a.src} 1x, ${b.src} 2x` };
-};
-const [avif, webp] = await Promise.all([variant('avif'), variant('webp')]);
+const {
+  variant = 'book',
+  sizes = '(min-width: 768px) 320px, 70vw',
+  class: cls = '',
+  loading = 'lazy',
+  fetchpriority = 'auto',
+} = Astro.props;
+const src = variant === 'sample' ? sampleThumb : bookThumb;
+const alt =
+  variant === 'sample'
+    ? `Free sample of ${BOOK.title}`
+    : `Cover of ${BOOK.title}: ${BOOK.subtitle}, by Darshan Ahire`;
 ---
 
-<picture>
-  <source type="image/avif" srcset={avif.srcset} />
-  <img
-    src={webp.src}
-    srcset={webp.srcset}
-    width={width}
-    height={height}
-    alt={`Cover of ${BOOK.title}: ${BOOK.subtitle}`}
-    loading={loading}
-    fetchpriority={fetchpriority}
-    decoding="async"
-    class={`block h-auto border border-rule bg-white ${cls}`}
-  />
-</picture>
+<Picture
+  src={src}
+  alt={alt}
+  widths={[160, 240, 320, 480, 640, 960]}
+  sizes={sizes}
+  formats={['avif', 'webp']}
+  fallbackFormat="png"
+  quality={78}
+  loading={loading}
+  fetchpriority={fetchpriority}
+  decoding="async"
+  class={`block h-auto w-full ${cls}`}
+/>
