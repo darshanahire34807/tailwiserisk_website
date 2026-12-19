@@ -89,6 +89,29 @@ To add a new tag, extend `TAGS` in `src/config.ts`. A tag appears in the filter 
 3. Create `src/pages/tools/<slug>.astro` using `ToolShell`. It has slots for `lead`, `inputs`, `outputs`, `formulas`, `how` and `notes`, and the island goes in the default slot with `client:load`.
 4. Register the tool in `src/data/tools.ts` with `status: 'live'`. Coming-soon tools only need the registry entry.
 
+## Adding an accelerator
+
+Accelerators are open-source GitHub repositories, listed on `/tools#accelerators`. To add one, append an entry to `ACCELERATORS` in `src/data/accelerators.ts` and push. The workflow tests, builds and deploys it.
+
+```ts
+{
+  id: 'frtb-sbm-engine',               // unique, lowercase-hyphenated
+  title: 'FRTB SBM engine',
+  summary: 'One sentence on what it does.',
+  area: 'Market Risk & FRTB',          // or CCR & CVA, Model Validation, Regulatory Capital, Market Data
+  status: 'available',                 // or 'in-development'
+  repo: 'https://github.com/<user>/<repo>',  // omit while private
+  language: 'Python',
+  licence: 'MIT',
+  docs: 'https://…',                   // optional
+},
+```
+
+- **Card order:** available entries come first, then in-development ones.
+- **Private repos:** a card without a `repo` shows "Repository opens on release".
+- **Checks:** `tests/accelerators.test.ts` checks the GitHub URL format and unique ids, and that every `available` entry has a link.
+- **Before the first entry:** the section shows an "in development" note.
+
 ## Regenerating brand assets
 
 ```bash
